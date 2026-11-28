@@ -49,9 +49,9 @@ Gövde üç perde: kayboluş (telefon susuyor, istifa, ufuk), mahkeme (dava, ber
 
 Son kelime 66,7 sn'de bitiyor. Ardından 1,8 sn müzik, hamak ve kararma geliyor.
 
-## Planlar (24 plan)
+## Planlar (25 plan)
 
-Kesme sıklığı 10 saniyede 3,4 (referans 2,4–4,8). Kamera planların çoğunda yavaşça itiyor; bazı planlarda sabit duruyor, bazılarında geri çekiliyor.
+Kesme sıklığı 10 saniyede 3,5 (referans 2,4–4,8). Kamera planların çoğunda yavaşça itiyor; bazı planlarda sabit duruyor, bazılarında geri çekiliyor.
 
 | Saniye | Plan | Ne oluyor | Ekran yazısı |
 |---|---|---|---|
@@ -73,11 +73,12 @@ Kesme sıklığı 10 saniyede 3,4 (referans 2,4–4,8). Kamera planların çoğu
 | 37,2–41,0 | sessiz telefon | Müdürün telefon ekranı: sayaç işliyor, cevapsız aramalar ve mesajlar birikiyor ("Neredesin?", "Banka?"), hepsi tek gri tik | **3 GÜN** |
 | 41,0–44,6 | zarf | Masada avukatlık bürosundan gelen bir zarf. Mektup dışarı kayıyor | "İSTİFA EDİYORUM" |
 | 44,6–46,7 | ufuk | Gün batımında uzun bir yol. Kahramanın silüeti ufka yürüyüp kayboluyor. **Bant kapanıyor** | – |
-| 46,7–50,4 | dava | Sütunlu adliye binası. Dava dosyasına mühür basılıyor, takvim 2022'den 2025'e akıyor | 2022 → 2025 |
+| 46,7–50,4 | dava | Sütunlu adliye binası. Ekrana "DAVA" damgası basılıyor, yıl 2022'den 2025'e akıyor | 2022 → 2025 |
 | 50,4–52,7 | mahkeme | Mahkeme salonu, kürsüde hâkim | yıl kartı **2025** |
 | 52,7–55,5 | tokmak | Tokmağın yakın planı: vuruşta kamera sarsılıyor | büyük **BERAAT** |
 | 55,5–58,1 | delil | Salondaki ekranda İK'daki hata işareti görünüyor, şirketin avukatı omuzlarını düşürüyor | ⚠ |
-| 58,1–61,6 | itiraz | Avukat ayağa kalkıp itiraz ediyor. İkinci tokmak vuruluyor, dosyaya "RED" damgası basılıyor | "İTİRAZ" → "RED" |
+| 58,1–59,7 | itiraz | Şirketin avukatı ayağa kalkıp elini kaldırıyor | "İTİRAZ!" |
+| 59,7–61,6 | tokmak 2 | İkinci tokmak vuruluyor, ekrana damga basılıyor | "RED" |
 | 61,6–68,5 | final | Gün batımında sahil: iki palmiye arasında hamakta sallanan kahraman. Kamera yavaşça geri çekiliyor, kararma | büyük **27,5 YIL** |
 
 ## Sinema bandı
@@ -121,7 +122,8 @@ Toplam 3,6 sn, filmin %5'i (referans hook'larında %0–22). Referanstaki gibi s
 
 - **Şirket adı yok:** şirketin gerçek adı ve logosu kullanılmıyor. Ekranda yalnızca temsilî "GIDA ŞİRKETİ" tabelası var.
 - **Gerçek kişi yok:** kişilerin adı ve yüzü gösterilmiyor. Bütün karakterler stilin silüet figürleri.
-- **Yeniden kullanılan kod:** yatak odasında `stories/uykusuz/room.js`'in duvar, zemin ve lamba boyacıları kullanılıyor. Yatak ve komodin yeni çiziliyor.
+- **Yeniden kullanılan kod:** yatak odasında `stories/uykusuz/room.js`'in duvarı ve lambası, İK ve müdür odasında sandalyesi kullanılıyor. Yatak, yorgan, komodin ve öteki setler `sets.js` içinde yeni çizildi.
+- **Müzik ve efektler:** `ses.py` içinde. `engine/audio/mix.py` bu dosyayı çalıştırıyor.
 - **Motor değişikliği:** motor şimdiye kadar yalnızca 16:9 çiziyordu. Hikâye artık kendi boyutunu verebiliyor (`export const SIZE = [1080, 1920]`). Uykusuz eskisi gibi 16:9 çıkıyor.
 
 ## Olgular

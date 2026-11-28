@@ -26,6 +26,13 @@ python audio/mix.py ../stories/<story>                      # voice + score + sf
 node render.mjs <story> --name=<story>_v1                   # 1920x1080, 24 fps, ~3 min for 40 s
 ```
 
+## Vertical (9:16) and one-take voices
+- `export const SIZE = [1080, 1920]` in story.js makes a 9:16 film (Shorts / Reels). The overlay is drawn in 1080 x 1920 units; the letterbox (62 / 128 px) and the lens blur are measured on the short side, so they look the same as in 16:9. Example: `stories/sili-maas/`.
+- In 9:16 a landscape thing (a monitor, a sign, a wide building) does not fit: centre what matters in the middle 40 % of a screen, break a long sign into two lines, keep the caption line (71 % down) clear of faces.
+- Each story has its own score and effects in `stories/<name>/ses.py`; `engine/audio/mix.py` runs it with all its helpers in scope.
+- A voice recorded as one take (ElevenLabs: the narrator's whole text in one file) is cut at its own pauses and timed with speech recognition: see `stories/sili-maas/voice/bol.py` (ffmpeg silencedetect + faster-whisper word timestamps -> `satirlar.json`, `altyazi.json`). Set `"tek_kayit": true` in `voice/ses.json` so the mix keeps one gain per speaker instead of levelling every line.
+- Whisper stretches the last word before a pause into the pause; end such words at the pause (bol.py does).
+
 ## The style in numbers (measured on the reference hooks, `analiz/gorsel.md`)
 - Letterbox on every frame: 62 px top and bottom at rest, 128 px while the hero's ability is at work (`look.tight`).
   - Closing takes 4 frames (2–10 measured, median 4–6), opening 5 (3–6 measured), both eased. The picture is not zoomed: the bars slide over it.
@@ -61,7 +68,7 @@ node render.mjs <story> --name=<story>_v1                   # 1920x1080, 24 fps,
 - **Measure small things at full size.** The first measurer read the bars on 270-row frames and reported one median: "60 px on every frame". At 1080 rows, frame by frame, the bars are 62 px and close to 128 px.
 - **Fit a grade on the reference, then check it on your own frames.** The cold grade fitted on reference pairs made our tight frames 70 % blue (reference 29–37 %), because our night is bluer than theirs. It was trimmed until our tight frames had the reference's colour families.
 - **A pipe hides a failed step.** `python mix.py ... | tail -1 && node render.mjs` rendered v9 with the old sound: the mix had failed and `tail` returned success. Check the file's time, or do not pipe a step whose failure matters.
-- Fonts: the system's `Segoe UI Black` (titles) and `Bahnschrift` (labels) have the Turkish letters; Arial Rounded does not. Both are Windows fonts: on macOS or Linux pick an installed font with ğ, ş, ı, İ and set it in the story.
+- Fonts: the system's `Segoe UI Black` (titles) and `Bahnschrift` (labels) have the Turkish letters; Arial Rounded does not. Both are Windows fonts: on macOS or Linux pick an installed font with ğ, ş, ı, İ and set it in the story (sili-maas uses Inter, which has them all).
 
 ## Setup
 `cd engine && npm install`, `pip install -r requirements.txt` (numpy), ffmpeg on the PATH, Google Chrome. `engine/chrome.mjs` looks for Chrome in the usual places; set `CHROME_PATH` for any other browser. The finished sample is `ornek/uykusuz.mp4`; the measured reports and raw numbers are in `analiz/`.
