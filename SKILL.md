@@ -8,13 +8,14 @@ description: Make a 16:9 "What If" film in the silhouette stickman style (black 
 Flat painted cards stand in a real 3D scene (2.5D). Canvas 2D paints every card and every character; three.js places them, so a real camera gives real parallax and a real depth for the lens blur. Puppeteer calls `window.render(t)` for every frame and pipes PNGs into ffmpeg. No Remotion, no realtime clock.
 
 ## Files
-- `engine/src/main.js`: loads `stories/<name>/story.js`, renders frame t, draws the story's 2D overlay, then the letterbox.
+- `engine/src/main.js`: loads `stories/<name>/story.js`, renders frame t, draws the story's 2D overlay, then the letterbox. A story exports `SIZE = [w, h]` for another frame (`[1080, 1920]` = 9:16 for Shorts / Reels); default 1920x1080. The overlay is drawn in those units; the bars and the lens blur are counted on the short side, so they look the same in both shapes.
 - `engine/src/bars.js`: the letterbox that closes in. `tightAt(t, spans, fps)` gives `look.tight` (0 = bars at 62 px, 1 = bars at 128 px, 4 frames to close, 5 to open). `barCues(spans)` gives the sound cues. `tightColor(hex, k)` grades a colour of the 2D overlay the same way the picture is graded.
 - `engine/src/post.js`: colour pass → depth pass (alpha > .5) → lens blur (scatter-as-gather by depth) → bloom → grade (sat, contrast, lift, tint, vignette, the cold grade of the tight-bar moments, flash, fade, grain).
 - `engine/src/layer.js`: `card(parent, w, h, draw, opts)`, `quad`, `paintTex`, easing and colour helpers.
 - `engine/src/stick.js`: `Stick`: black head on a thin neck, stick legs with shoes, a hoodie with outline (narrow body, sleeves that end in a cuff and a mitten hand, the hood hanging behind the neck, drawstrings), hats (beanie, cap, toque), an apron, a rim light (the silhouette repeated behind itself toward the light), white face marks (smile, grin, happy, smug, tired, yawn, surprised, o). `walk(phase)`. `joints(pose)`, `armTo(pose, target)` (the arm angles that put the hand on a point) and `mouthOf(J, look)` are for placing hands.
 - `engine/src/camera.js`: `CamPath` keys: hold with `push` (fov % per second, negative = pull) and `drift`, `glide` / `cut` between keys, `kick` for impacts.
-- `engine/audio/mix.py`: places the voice lines, synthesizes the score and sound effects with numpy, ducks the music, loudness -15 LUFS / -1.5 dBTP.
+- `engine/audio/mix.py`: places the voice lines, synthesizes the score and sound effects with numpy, ducks the music, loudness -15 LUFS / -1.5 dBTP. A story with its own `muzik.py` brings its own score, ambience and sound-effect cues (`sfx_extra`) and can dip the music (`mus_gain`); without one, Uykusuz's score plays.
+- `stories/uykuyla-savas/`: the vertical example (9:16, 58 s): a gamer fights sleep for 50 hours. oda.js (room, bathroom, the game on the screen, mugs and cans), muzik.py, voice/kes.py (cuts one long ElevenLabs take into lines at its silences and lays them out; word times drive the captions).
 - `stories/uykusuz/`: the example: story.js (sets, shots, acting), sokak.js (the street set: buildings with real window holes, rooms and neighbours behind the glass, bakery, street furniture), props.js (what the characters hold, and the poses that hold it), paint.js and room.js (painters), SCRIPT.md, voice/.
 
 ## Make a video
@@ -61,7 +62,11 @@ node render.mjs <story> --name=<story>_v1                   # 1920x1080, 24 fps,
 - **Measure small things at full size.** The first measurer read the bars on 270-row frames and reported one median: "60 px on every frame". At 1080 rows, frame by frame, the bars are 62 px and close to 128 px.
 - **Fit a grade on the reference, then check it on your own frames.** The cold grade fitted on reference pairs made our tight frames 70 % blue (reference 29–37 %), because our night is bluer than theirs. It was trimmed until our tight frames had the reference's colour families.
 - **A pipe hides a failed step.** `python mix.py ... | tail -1 && node render.mjs` rendered v9 with the old sound: the mix had failed and `tail` returned success. Check the file's time, or do not pipe a step whose failure matters.
-- Fonts: the system's `Segoe UI Black` (titles) and `Bahnschrift` (labels) have the Turkish letters; Arial Rounded does not. Both are Windows fonts: on macOS or Linux pick an installed font with ğ, ş, ı, İ and set it in the story.
+- **A vertical frame holds one thing at a time.** Hero and monitor side by side do not fit 9:16: play it in close shots (face, hands, the cup) and put the wide shots' set above and below him (wall and clock over him, desk and cans under him). Keep the HUD top right, the captions at ~70 % height and the title in the upper half; the Shorts buttons sit at the bottom right.
+- **Close shots need distance.** A head of 0.39 m filled more than the 1080-px width from 1.3 m at a 30° fov; 2 m at 34-40° reads as a close-up.
+- **Check what falls through the frame.** A falling mug passed behind the captions and its shards landed below the frame: aim the camera at the impact point and keep the fall in the upper two thirds.
+- **Cut one long voice take at its silences, then check with a transcript.** Two silences fell inside lines (26 pieces for 24 lines), and one pause fell after "ve", not before it; the word times of a speech-to-text pass put each word where it is said.
+- Fonts: the system's `Segoe UI Black` (titles) and `Bahnschrift` (labels) have the Turkish letters; Arial Rounded does not. Both are Windows fonts: on macOS or Linux pick an installed font with ğ, ş, ı, İ and set it in the story (Uykuyla Savaş uses `Inter Display` 900 and `Inter` 800).
 
 ## Setup
 `cd engine && npm install`, `pip install -r requirements.txt` (numpy), ffmpeg on the PATH, Google Chrome. `engine/chrome.mjs` looks for Chrome in the usual places; set `CHROME_PATH` for any other browser. The finished sample is `ornek/uykusuz.mp4`; the measured reports and raw numbers are in `analiz/`.

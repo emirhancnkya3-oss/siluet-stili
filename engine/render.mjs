@@ -1,4 +1,5 @@
-// render.mjs — frame-exact capture: puppeteer calls window.render(t) for every frame, pipes PNGs into ffmpeg. 16:9, 1920x1080.
+// render.mjs — frame-exact capture: puppeteer calls window.render(t) for every frame, pipes PNGs into ffmpeg.
+// The frame size comes from the story (export SIZE = [w, h]); default 16:9, 1920x1080.
 //   node render.mjs <story>                      full video  -> stories/<story>/out/<name>.mp4 (with stories/<story>/audio/mix.wav if present)
 //   node render.mjs <story> --cues               only writes stories/<story>/audio/cues.json (for audio/mix.py)
 //   node render.mjs <story> --stills=1,5.5,12    contact sheet of chosen seconds -> stories/<story>/out/stills.jpg
@@ -42,10 +43,11 @@ if (args.stills) {
   for (const t of times) { const f = path.join(dir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t)); files.push(f); }
   const cols = Math.min(files.length, +(args.cols || 3)), rows = Math.ceil(files.length / cols);
   const inputs = files.flatMap(f => ['-i', f]);
-  const lay = files.map((_, i) => `${(i % cols) * 640}_${Math.floor(i / cols) * 360}`).join('|');
+  const [tw, th] = meta.W >= meta.H ? [640, 360] : [360, 640];           // one tile per still, in the frame's own shape
+  const lay = files.map((_, i) => `${(i % cols) * tw}_${Math.floor(i / cols) * th}`).join('|');
   const sheet = path.join(OUT, args.name || 'stills.jpg');
-  const scaleF = files.map((_, i) => `[${i}:v]scale=640:360[v${i}]`).join(';');
-  const filt = files.length === 1 ? `[0:v]scale=640:360` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
+  const scaleF = files.map((_, i) => `[${i}:v]scale=${tw}:${th}[v${i}]`).join(';');
+  const filt = files.length === 1 ? `[0:v]scale=${tw}:${th}` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filt, '-q:v', '3', sheet]);
   console.log('sheet', sheet);
 } else {

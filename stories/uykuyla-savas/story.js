@@ -1,396 +1,510 @@
-// Uykusuz : "Ya hiç uyuman gerekmeseydi?" A 40-second hook in the silhouette What-If style (16:9, 24 fps).
-// Hook grammar copied from the three reference hooks (analiz/script.md): power in action -> a witness -> the number
-// contrast on a dark card -> the title question -> "here's how it works".
+// Uykuyla Savaş : "Eğer hiç uyumadan saatlerce bilgisayar oynarsan başına neler gelir?" A 58-second short (9:16, 24 fps)
+// in the silhouette What-If style. A gamer fights sleep hour by hour (coffee, an energy drink, cold water, a slap) until
+// his body decides for him. The voice (ElevenLabs) is cut into lines by voice/kes.py; every beat below is timed on its words.
 import * as THREE from 'three';
-import { card, quad, paintTex, lerp, clamp01, ease, smoother, ramp, rng, mix } from '/engine/src/layer.js';
-import { Stick, walk, joints } from '/engine/src/stick.js';
+import { card, lerp, clamp01, smoother, ramp, rng, mix } from '/engine/src/layer.js';
+import { Stick, walk, joints, armTo, mouthOf } from '/engine/src/stick.js';
 import { CamPath } from '/engine/src/camera.js';
 import { BARS, tightAt, barCues, tightColor } from '/engine/src/bars.js';
-import * as P from './paint.js';
 import * as Rm from './room.js';
-import * as Sk from './sokak.js';
-import { drawHeld, mugPose, readPose, guitarPose } from './props.js';
+import * as O from './oda.js';
+import { drawHeld, mugPose } from './props.js';
 
-export const NAME = 'uykusuz'; export const FPS = 24; export const DUR = 40;
-// voice lines: [id, start s]  (voice/satir/*.wav, placed by engine/audio/mix.py)
-export const LINES = [['L01', .7], ['L02', 5.4], ['L03', 8.0], ['L04', 10.45], ['L05', 13.2], ['L06', 17.45], ['L07', 20.4],
-  ['L08', 22.9], ['L09', 27.7], ['L10', 29.3], ['L11', 31.2], ['L12', 38.0]];
-// shots: [start, name]
-const SH = [[0, 'dis'], [3.0, 'pencereler'], [5.0, 'cephe'], [7.4, 'oda'], [9.0, 'yigin'], [10.2, 'gitar'], [11.8, 'saat'], [13.0, 'japonca'],
-  [14.6, 'gokyuzu'], [15.8, 'safak'], [17.3, 'arkadas'], [18.9, 'kule'], [20.0, 'yakin'], [22.4, 'kart'], [27.6, 'kart2'], [30.4, 'baslik'], [35.5, 'son']];
-const EXT = ['dis', 'pencereler', 'cephe', 'baslik', 'son'], ROOMS = ['oda', 'yigin', 'gitar', 'saat', 'japonca', 'gokyuzu', 'safak', 'arkadas', 'kule', 'yakin'];
-const DAY = ['safak', 'arkadas', 'kule', 'yakin'];
-// tight bars: the stretches where his ability is at work (the reference closes its bars from 62 to 128 px there, and
-// turns the grade cold).
-//   5.4 - 6.6  inside the shot of the one lit window, on the words "Sen hariç."; open again before the dive into the room
-//   9.0 - 14.6 the close shots of his night (three books, a new song, the clock racing, Japanese), from cut to cut;
-//              the bars open on the sky turning to dawn
-const TIGHT = [[5.4, 6.6], [9.0, 14.6]];
+export const NAME = 'uykuyla-savas'; export const FPS = 24; export const DUR = 58.0;
+export const SIZE = [1080, 1920];                       // 9:16 for Shorts / Reels
+export const LINES = [];                                // [id, start s], filled from voice/satirlar.json in setup
 export const CUES = [];
-const shotAt = t => { let i = 0; while (i + 1 < SH.length && SH[i + 1][0] <= t) i++; return i; };
+let VO = [];                                            // the lines with their text and word times (captions)
 
-const W = {};          // world handles
-const NIGHT = new THREE.Color('#7d84b0'), DAWN = new THREE.Color('#ffd2a8'), DAWN_EXT = new THREE.Color('#e6b9a0'), NIGHT_EXT = new THREE.Color('#7a7fa8'), NIGHT_IN = new THREE.Color('#6a72a0');
+// shots: [start, name]
+const SH = [[0, 'acilis'], [3.3, 'baslik'], [5.75, 'saat'], [6.8, 'yuz'], [8.3, 'eller'],
+  [9.8, 'gozler'], [11.55, 'kahve'], [14.05, 'masa'],
+  [16.05, 'esneme'], [18.35, 'kutu'], [20.75, 'kalp'],
+  [22.95, 'bulanik'], [24.75, 'banyo'], [26.15, 'su'], [27.25, 'ayna'], [28.85, 'aynayakin'],
+  [30.5, 'mouse'], [32.85, 'mikro'], [36.35, 'irkilme'],
+  [37.9, 'titreme'], [40.4, 'kose'], [42.95, 'mont'], [44.3, 'uzanis'], [46.2, 'dusus'], [48.6, 'ekran'], [50.35, 'yigilma'], [53.1, 'son']];
+const BATHS = ['banyo', 'su', 'ayna', 'aynayakin'];
+const shotAt = t => { let i = 0; while (i + 1 < SH.length && SH[i + 1][0] <= t) i++; return i; };
+// hours awake: each section starts on a cut, the counter rolls over 0.4 s around it
+const SEC = [[0, 0], [9.8, 8], [16.05, 20], [22.95, 30], [30.5, 40], [37.9, 50]];
+const secAt = t => { let i = 0; while (i + 1 < SEC.length && SEC[i + 1][0] <= t) i++; return i; };
+const ROLL = .4;
+// tight bars: the moments the body wins over him. Closed on the cut into the micro sleep, inside the corner shot on "gölge",
+// on the cut into the falling cup.
+const TIGHT = [[32.85, 36.25], [41.35, 42.95], [46.2, 48.55]];
+const OFF = 49.25;                                      // the screen goes dark ("kararıyor")
+// what piles up: empty mugs and cans, counted on the HUD and standing on the desk / the floor
+const cupsAt = t => t < 14.45 ? 0 : t < 16.05 ? 1 : t < 22.95 ? 3 : t < 30.5 ? 4 : t < 37.9 ? 6 : 8;
+const cansAt = t => t < 20.95 ? 0 : t < 22.95 ? 1 : t < 30.5 ? 3 : t < 37.9 ? 4 : 6;
+const CUP_POS = [[.42, -2.1], [.62, -1.98], [.86, -2.14], [1.08, -2.0], [1.3, -2.15], [1.5, -1.98], [.5, -1.42, 'f'], [1.1, -1.28, 'f']];
+const CAN_POS = [[.3, -2.28], [.98, -2.3], [1.22, -1.96], [.25, -1.3, 'f'], [1.45, -1.55, 'f'], [-1.15, -1.4, 'f']];
+const MUG8 = [.14, -1.95], MUG50 = [.16, -1.88], CAN20 = [.12, -1.95];   // the full coffee at 8 h, the last one, the can at 20 h
+
+const W = {};
+const ME = { x: -.45, z: -1.72 };                      // where he sits (facing +x, the desk and the screen)
+const MON = { x: .6, z: -2.35, yaw: -.45 };            // the monitor, turned toward him
+const NIGHT_IN = new THREE.Color('#5a5f8a'), DARK_IN = new THREE.Color('#3c4166'), BATH_T = new THREE.Color('#9aa8c8');
 const tintGroup = (grp, col) => grp.traverse(o => { if (o.isMesh && !o.userData.keep && o.material.color) o.material.color.copy(col); });
+const fires = [];                                       // the times he fires in the game (clicks); the screen flashes
+{ const R = rng(9); for (let t = 6.9; t < 46; t += .28 + R() * .5) if (!(t > 11.6 && t < 16.0) && !(t > 18.4 && t < 20.7) && !(t > 22.9 && t < 30.6) && !(t > 32.85 && t < 36.3) && !(t > 40.4 && t < 44.2)) fires.push(t); }
+const fireAt = t => { let k = 0; for (const f of fires) if (t >= f && t < f + .4) k = Math.max(k, 1 - (t - f) / .4); return k; };
 
 export async function setup(ctx) {
   const { scene } = ctx;
-  await document.fonts.load("900 64px 'Segoe UI Black'"); await document.fonts.load("700 64px Bahnschrift");
+  await document.fonts.load("900 64px 'Inter Display'"); await document.fonts.load("800 64px 'Inter'");
+  VO = await (await fetch(ctx.base + 'voice/satirlar.json')).json();
+  LINES.push(...VO.map(L => [L.id, L.start]));
 
-  // ---------------------------------------------------------------- SET A: the street (night and dawn), built in sokak.js
-  // three buildings side by side, the low middle one ours; the sky shows as a band above it (v6, see sokak.js)
-  const A = new THREE.Group(); scene.add(A); W.A = A;
-  W.skyN = card(A, 300, 130, (g, w, h) => P.sky(g, w, h, 'night'), { pos: [0, 40, -140], px: 10, order: 0 });
-  W.skyD = card(A, 300, 130, (g, w, h) => P.sky(g, w, h, 'dawn'), { pos: [0, 31, -139.9], px: 10, order: 1, opacity: 0 });
-  W.skyN.userData.keep = W.skyD.userData.keep = true;
-  W.moon = card(A, 6, 6, (g, w, h) => P.disc(g, w, h, '#f4ecd8'), { pos: [6.9, 36.6, -100], px: 40, order: 2 }); W.moon.userData.keep = true; W.moon.material.color.setScalar(.86);
-  W.moonG = card(A, 34, 34, (g, w, h) => P.glow(g, w, h, '200,205,255', .08), { pos: [6.9, 36.6, -99.9], px: 8, add: true, order: 3, opacity: .55 }); W.moonG.userData.keep = true;
-  W.sun = card(A, 16, 16, (g, w, h) => P.glow(g, w, h, '255,236,200', .25), { pos: [14.7, 27, -100], px: 24, add: true, order: 3, opacity: 0 }); W.sun.userData.keep = true;
-  W.sun.material.color.setScalar(1.6);
-  W.rays = card(A, 130, 130, (g, w, h) => P.rays(g, w, h), { pos: [14.7, 27, -99], px: 8, add: true, order: 4, opacity: 0 }); W.rays.userData.keep = true;
-  W.far = card(A, 260, 34, (g, w, h) => P.skyline(g, w, h, { seed: 2, col: '#2b2650', lit: .02, minH: .2, maxH: .75 }), { pos: [0, 24, -100], px: 10, order: 5 });
-  W.mid = card(A, 170, 30, (g, w, h) => P.skyline(g, w, h, { seed: 7, col: '#1f1a3d', lit: .03, minH: .3, maxH: 1, bw: [.04, .1] }), { pos: [0, 13, -60], px: 14, order: 5 });
-  Sk.build(A, W, CUES, extraFor);
-  // dust motes / embers drifting in front
-  { const n = 160, pos = new Float32Array(n * 3), R2 = rng(5); for (let i = 0; i < n; i++) { pos[i * 3] = (R2() - .5) * 40; pos[i * 3 + 1] = R2() * 26; pos[i * 3 + 2] = -8 + R2() * 30; }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    W.dust = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#fff0dc', size: .09, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
-    W.dust.userData.keep = true; W.dust.renderOrder = 30; A.add(W.dust); W.dust0 = pos.slice(); }
-  // birds for the dawn
-  W.birds = card(A, 6, 2, (g, w, h) => { g.strokeStyle = '#2a1f3a'; g.lineWidth = 5; g.lineCap = 'round'; for (const [x, y, s] of [[.2, .5, 1], [.38, .3, .8], [.55, .6, .9], [.7, .35, .7]]) { g.beginPath(); g.moveTo(w * x - 24 * s, h * y - 10 * s); g.quadraticCurveTo(w * x - 8 * s, h * y - 16 * s, w * x, h * y); g.quadraticCurveTo(w * x + 8 * s, h * y - 16 * s, w * x + 24 * s, h * y - 10 * s); g.stroke(); } }, { pos: [8, 22.8, -40], px: 60, order: 4, opacity: 0 });
-
-  // ---------------------------------------------------------------- SET B: the room (x = 1000)
-  const B = new THREE.Group(); B.position.set(1000, 0, 0); scene.add(B); W.B = B;
-  W.rSkyN = card(B, 60, 30, (g, w, h) => P.sky(g, w, h, 'night'), { pos: [3, 8, -40], px: 12, order: 0 });
-  W.rSkyD = card(B, 60, 30, (g, w, h) => P.sky(g, w, h, 'dawn'), { pos: [3, 8, -39.9], px: 12, order: 1, opacity: 0 });
-  W.rSkyN.userData.keep = W.rSkyD.userData.keep = true;
-  W.rMoon = card(B, 2.2, 2.2, (g, w, h) => P.disc(g, w, h, '#f4ecd8'), { pos: [4.5, 9, -39.5], px: 60, order: 2 }); W.rMoon.userData.keep = true;
-  W.rCity = card(B, 70, 14, (g, w, h) => P.skyline(g, w, h, { seed: 31, col: '#241e44', lit: .12, minH: .3, maxH: 1, bw: [.04, .09] }), { pos: [3, 2.5, -30], px: 14, order: 2 });
-  W.rSun = card(B, 18, 18, (g, w, h) => P.glow(g, w, h, '255,226,180', .2), { pos: [6, 6, -38], px: 16, add: true, order: 3, opacity: 0 }); W.rSun.userData.keep = true; W.rSun.material.color.setScalar(1.5);
-  W.wall = card(B, Rm.ROOM.W, Rm.ROOM.H, Rm.wall, { pos: [0, Rm.ROOM.H / 2, -4], px: 160, order: 5 });
-  W.floor = card(B, 12, 8, Rm.floor, { pos: [0, 0, 0], rot: [-Math.PI / 2, 0, 0], px: 100, order: 4 });
-  W.door = card(B, 1.2, 2.3, Rm.door, { px: 120, order: 6 });
-  W.doorPiv = new THREE.Group(); W.doorPiv.position.set(-5.4, 0, -3.97); B.add(W.doorPiv); W.doorPiv.add(W.door); W.door.position.set(.6, 1.15, 0);
-  W.clock = card(B, .7, .7, null, { pos: [-.9, 3.55, -3.97], px: 400, order: 7 });
-  W.clockTime = -1;
-  // the chair stands where the sitter's hip is (ME.x - CHAIR.hip), a hair behind him, so it does not slide under him in oblique shots
-  W.chair = card(B, Rm.CHAIR.w, Rm.CHAIR.h, Rm.chair, { pos: [ME.x - Rm.CHAIR.hip + Rm.CHAIR.w / 2, Rm.CHAIR.h / 2, ME.z - .03], px: 420, order: 8 });
-  W.desk = card(B, 2.6, 1.0, Rm.desk, { pos: [1.15, .5, -2.3], px: 300, order: 12 });
-  W.deskTop = card(B, 2.6, .62, Rm.deskTop, { pos: [1.15, .8, -2.61], rot: [-Math.PI / 2, 0, 0], px: 300, order: 12 });
-  W.lamp = card(B, .55, .75, Rm.lamp, { pos: [2.05, 1.172, -2.7], px: 500, order: 13 });
-  W.lampGlow = card(B, 5, 5, (g, w, h) => P.glow(g, w, h, '255,200,130', .1), { pos: [1.92, 1.2, -2.66], px: 60, add: true, order: 14, opacity: .75 }); W.lampGlow.userData.keep = true;
-  W.lampPool = card(B, 9, 5.5, (g, w, h) => P.glow(g, w, h, '255,176,100', .05), { pos: [1.9, 1.5, -3.95], px: 40, add: true, order: 6, opacity: .9 }); W.lampPool.userData.keep = true;
-  W.moonShaft = card(B, 3.2, 3.6, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(170,190,255,.0)'); gr.addColorStop(1, 'rgba(170,190,255,.5)'); g.fillStyle = gr; g.beginPath(); g.moveTo(w * .3, 0); g.lineTo(w * .7, 0); g.lineTo(w, h); g.lineTo(0, h); g.fill(); }, { pos: [2.5, .02, -1.9], rot: [-Math.PI / 2, 0, 0], px: 60, add: true, order: 5, opacity: .35 }); W.moonShaft.userData.keep = true;
-  W.sunShaft = card(B, 4.5, 6, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,190,120,.0)'); gr.addColorStop(1, 'rgba(255,190,120,.6)'); g.fillStyle = gr; g.beginPath(); g.moveTo(w * .35, 0); g.lineTo(w * .65, 0); g.lineTo(w, h); g.lineTo(w * .1, h); g.fill(); }, { pos: [1.6, .03, -1.0], rot: [-Math.PI / 2, 0, -.35], px: 50, add: true, order: 5, opacity: 0 }); W.sunShaft.userData.keep = true;
-  // laptop with kana on the screen (dynamic)
-  // the laptop: a deck lying on the desk and a lit screen standing on its hinge, both turned a little toward the sitter
-  { const yaw = -.2, tilt = -.2, hx = .95, hz = -2.74;
-    W.deck = card(B, .56, .36, Rm.laptopDeck, { pos: [hx + Math.sin(yaw) * .18, .806, hz + Math.cos(yaw) * .18], px: 1300, order: 13 });
-    W.deck.rotation.order = 'YXZ'; W.deck.rotation.set(-Math.PI / 2, yaw, 0);
-    W.laptop = card(B, .56, .37, null, { pos: [hx + Math.sin(yaw) * .185 * Math.sin(tilt), .806 + .185 * Math.cos(tilt), hz + Math.cos(yaw) * .185 * Math.sin(tilt)], px: 1500, order: 14 });
-    W.laptop.rotation.order = 'YXZ'; W.laptop.rotation.set(tilt, yaw, 0); W.laptop.userData.keep = true;
-    W.laptopGlow = card(B, 1.5, 1.2, (g, w, h) => P.glow(g, w, h, '170,196,255', .1), { pos: [hx - .05, 1.0, hz + .12], px: 60, add: true, order: 15, opacity: 0 }); W.laptopGlow.userData.keep = true; }
-  W.kana = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'さ', 'し', '日', '本', '語'];
-  // book stack on the desk (dynamic) and the tall tower on the floor (pieces fall)
-  W.stack = card(B, .5, .6, null, { pos: [.25, 1.1, -2.55], px: 500, order: 13 });
-  W.tower = [];
-  { const R3 = rng(77); let y = 0;
-    for (let i = 0; i < 26; i++) { const th = .07 + R3() * .04, bw = .3 + R3() * .13, c = Rm.BOOKC[Math.floor(R3() * Rm.BOOKC.length)];
-      const m = card(B, bw, th, (g, w, h) => Rm.book(g, w, h, c, i), { px: 400, order: 15 });
-      const x0 = -2.55 + (R3() - .5) * .05; m.position.set(x0, y + th / 2, -1.55); W.tower.push({ m, x0, y0: y + th / 2, th, vx: -(.2 + R3() * 1.3) * (i / 26 + .2), dz: (R3() - .5) * .8, spin: (R3() - .5) * 9, delay: (26 - i) * .022 + R3() * .03, rest: R3() * .12, restRot: (R3() - .5) * .5 }); y += th; } }
-  W.mugM = card(B, .15, .14, (g, w, h) => Rm.mug(g, w, h), { pos: [1.5, .872, -2.5], px: 1200, order: 14 });
-  W.notes = card(B, 1.6, 1.4, null, { pos: [.2, 1.9, -2.2], px: 300, order: 17, noDepth: true });
-  W.plant = card(B, 1.6, 2.4, (g, w, h) => { g.fillStyle = '#c96a4a'; g.fillRect(w * .32, h * .78, w * .36, h * .22); g.fillStyle = '#2e5a4c'; const R4 = rng(8); for (let i = 0; i < 18; i++) { g.save(); g.translate(w * .5, h * .8); g.rotate((R4() - .5) * 1.6); g.beginPath(); g.ellipse(0, -h * (.25 + R4() * .2), w * .08, h * (.22 + R4() * .1), 0, 0, 7); g.fill(); g.restore(); } }, { pos: [-3.3, 1.2, 2.2], px: 120, order: 40 });
-  // people
-  W.me = new Stick(B, { order: 14, height: 1.72, hood: '#36b39b', hoodDark: '#21806f', rimDir: [1, -.3], px: 300, extra: extraFor('held') });
+  // ---------------------------------------------------------------- SET B: the room, lit by the monitor only
+  const B = new THREE.Group(); scene.add(B); W.B = B;
+  W.wall = card(B, O.WALL.W, O.WALL.H, O.wall, { pos: [0, O.WALL.H / 2, -3.0], px: 170, order: 5 });
+  W.floor = card(B, 9, 6, O.floor, { pos: [0, 0, -.2], rot: [-Math.PI / 2, 0, 0], px: 90, order: 4 });
+  W.clock = card(B, .42, .42, null, { pos: [.95, 2.55, -2.97], px: 600, order: 7 }); W.clockKey = -1;
+  // light through the gap of the curtains (its colour follows the time of day) and a pool of it on the curtain
+  W.sliver = card(B, .05, 1.5, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.2, 'rgba(255,255,255,1)'); gr.addColorStop(.85, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
+    { pos: [2.0, 1.97, -2.985], px: 200, add: true, order: 8 }); W.sliver.userData.keep = true;
+  W.sliverG = card(B, .9, 2.0, (g, w, h) => O.glow(g, w, h, '255,255,255', .05), { pos: [2.0, 1.97, -2.98], px: 60, add: true, order: 8 }); W.sliverG.userData.keep = true;
+  W.coat = card(B, .62, 1.25, (g, w, h) => O.coat(g, w, h), { pos: [O.WALL.hook[0], O.WALL.hook[1] - .6, -2.96], px: 300, order: 7 });
+  W.shadow = card(B, 1.1, 2.0, O.shadow, { pos: [-2.4, 1.25, -2.985], px: 160, order: 6, noDepth: true }); W.shadow.userData.keep = true;
+  W.coatLight = card(B, 1.6, 1.8, (g, w, h) => O.glow(g, w, h, '255,190,140', .08), { pos: [-2.6, 1.4, -2.95], px: 50, add: true, order: 8 }); W.coatLight.userData.keep = true;
+  // the desk, its LED strip, the PC; keyboard and mouse
+  W.desk = card(B, O.DESK.w, O.DESK.h, O.desk, { pos: [.65, O.DESK.h / 2, -1.9], px: 320, order: 12 });
+  W.deskTop = card(B, O.DESK.w, .7, O.deskTop, { pos: [.65, O.DESK.top, -2.25], rot: [-Math.PI / 2, 0, 0], px: 260, order: 11 });
+  W.led = card(B, 2.2, .5, (g, w, h) => O.glow(g, w, h, '255,150,80', .1), { pos: [.65, .62, -1.86], px: 80, add: true, order: 13 }); W.led.userData.keep = true; W.led.scale.y = .4;
+  W.kb = card(B, .44, .15, O.keyboard, { pos: [-.06, O.DESK.top + .006, -2.12], rot: [-Math.PI / 2, 0, 0], px: 900, order: 12 });
+  W.mouse = card(B, .065, .1, O.mouse, { pos: [-.02, O.DESK.top + .008, -1.9], rot: [-Math.PI / 2, 0, 0], px: 900, order: 12 });
+  // the monitor (bezel + stand) and its lit screen, turned toward him
+  W.mon = card(B, O.MON.w, O.MON.h, O.monitor, { pos: [MON.x, O.DESK.top + O.MON.h / 2, MON.z], px: 500, order: 12 }); W.mon.rotation.y = MON.yaw;
+  { const n = new THREE.Vector3(Math.sin(MON.yaw), 0, Math.cos(MON.yaw)).multiplyScalar(.006);
+    W.screen = card(B, O.MON.sw, O.MON.sh, null, { pos: [MON.x + n.x, O.DESK.top + O.MON.scy, MON.z + n.z], px: 1100, order: 13 }); W.screen.rotation.y = MON.yaw; W.screen.userData.keep = true;
+    W.scrGlow = card(B, 1.7, 1.2, (g, w, h) => O.glow(g, w, h, '255,190,140', .12), { pos: [MON.x + n.x * 6, O.DESK.top + O.MON.scy, MON.z + n.z * 6], px: 60, add: true, order: 14 }); W.scrGlow.rotation.y = MON.yaw; W.scrGlow.userData.keep = true;
+    W.scrCen = new THREE.Vector3(MON.x, O.DESK.top + O.MON.scy, MON.z); W.scrN = n.clone().normalize(); }
+  W.wallPool = card(B, 3.6, 2.6, (g, w, h) => O.glow(g, w, h, '255,150,95', .05), { pos: [.55, 1.3, -2.97], px: 40, add: true, order: 9 }); W.wallPool.userData.keep = true;
+  W.deskPool = card(B, 2.2, 1.2, (g, w, h) => O.glow(g, w, h, '255,170,110', .06), { pos: [.25, O.DESK.top + .004, -2.1], rot: [-Math.PI / 2, 0, 0], px: 40, add: true, order: 12 }); W.deskPool.userData.keep = true;
+  W.floorPool = card(B, 3.4, 2.4, (g, w, h) => O.glow(g, w, h, '255,150,95', .05), { pos: [0, .01, -1.1], rot: [-Math.PI / 2, 0, 0], px: 30, add: true, order: 5 }); W.floorPool.userData.keep = true;
+  // moonlight from the curtain gap, on the floor where he will lie (after the screen goes dark)
+  W.moonPool = card(B, 2.6, 1.6, (g, w, h) => O.glow(g, w, h, '160,180,255', .08), { pos: [-1.0, .012, -1.2], rot: [-Math.PI / 2, 0, 0], px: 40, add: true, order: 5 }); W.moonPool.userData.keep = true;
+  W.standby = card(B, .1, .1, (g, w, h) => O.glow(g, w, h, '255,140,70', .2), { pos: [MON.x + .02, O.DESK.top + O.MON.scy - .233, MON.z + .05], px: 300, add: true, order: 15 }); W.standby.userData.keep = true;
+  // the chair under his hip
+  W.chair = card(B, Rm.CHAIR.w, Rm.CHAIR.h, (g, w, h) => Rm.chair(g, w, h, { wood: '#1d1824', pad: '#3a3050' }), { pos: [ME.x - Rm.CHAIR.hip + Rm.CHAIR.w / 2, Rm.CHAIR.h / 2, ME.z - .03], px: 420, order: 9 });
+  // mugs and cans
+  const R = rng(5);
+  W.cups = CUP_POS.map(([x, z, f], i) => card(B, .1, .095, (g, w, h) => O.cup(g, w, h, O.CUPC[i % O.CUPC.length], false), { pos: [x, (f ? 0 : O.DESK.top) + .0475, z], px: 1400, order: 13 }));
+  W.cans = CAN_POS.map(([x, z, f], i) => card(B, .066, .125, (g, w, h) => O.can(g, w, h, O.CANC[i % O.CANC.length], i % 2 === 1), { pos: [x, (f ? 0 : O.DESK.top) + .0625, z], px: 1600, order: 13 }));
+  W.cans.forEach((c, i) => { if (CAN_POS[i][2]) { c.rotation.z = R() > .5 ? Math.PI / 2 : 0; if (c.rotation.z) c.position.y = .033; } });
+  W.fullMug = card(B, .1, .095, (g, w, h) => O.cup(g, w, h, O.CUPC[0], true), { px: 1400, order: 13 });
+  W.fullCan = card(B, .066, .125, (g, w, h) => O.can(g, w, h, O.CANC[0]), { px: 1600, order: 13 });
+  W.fallMug = card(B, .16, .145, (g, w, h) => O.cup(g, w, h, O.CUPC[3], true), { px: 1400, order: 16 });
+  W.shards = card(B, .6, .4, O.shards, { pos: [.22, .006, -1.62], rot: [-Math.PI / 2, 0, 0], px: 800, order: 6 });
+  // effects on him: the racing heart, the throbbing head, the z of sleep
+  W.heart = card(B, .36, .36, O.heart, { px: 300, add: true, order: 20, noDepth: true }); W.heart.userData.keep = true;
+  W.rings = card(B, .8, .8, null, { px: 300, add: true, order: 20, noDepth: true }); W.rings.userData.keep = true;
+  W.zed = card(B, .16, .16, null, { px: 600, add: true, order: 20, noDepth: true }); W.zed.userData.keep = true;
+  // him: red hoodie, a headset; the monitor's warm light on his front
+  W.me = new Stick(B, { order: 14, height: 1.72, hood: '#c84552', hoodDark: '#8e2f3a', rim: '#ffb27a', rimDir: [1, -.15], rimW: .032, px: 380, extra: heldFor('held') });
   W.me.at(ME.x, 0, ME.z);
-  W.pal = new Stick(B, { order: 16, height: 1.78, hood: '#e3a23c', hoodDark: '#b07a26', hat: 'beanie', hatColor: '#d0464f', rimDir: [1, -.3], px: 340 });
-  W.pal.at(-4.8, 0, -3.2);
-  W.held = null;   // what "me" holds: { kind: 'book' | 'guitar' | 'mug', ... } or null (see props.js)
-  // room dust
-  { const n = 90, pos = new Float32Array(n * 3), R5 = rng(9); for (let i = 0; i < n; i++) { pos[i * 3] = (R5() - .5) * 10; pos[i * 3 + 1] = R5() * 4.5; pos[i * 3 + 2] = -3.5 + R5() * 5; }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    W.rdust = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffe8cc', size: .022, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending }));
-    W.rdust.userData.keep = true; B.add(W.rdust); W.rdust0 = pos.slice(); }
+  W.held = null; W.headset = true;
 
-  // ---------------------------------------------------------------- SET C: the number card (x = 2000)
-  const C = new THREE.Group(); C.position.set(2000, 0, 0); scene.add(C); W.C = C;
-  W.cardBg = card(C, 34, 19, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .55, 0, w / 2, h * .55, w * .6); gr.addColorStop(0, '#2a3460'); gr.addColorStop(.55, '#151b38'); gr.addColorStop(1, '#070a18'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, { pos: [0, 0, -12], px: 60, order: 0 });
-  W.lines = card(C, 40, 22, null, { pos: [0, 0, -11], px: 50, order: 1, noDepth: true });
-  W.grid = card(C, 22, 9.5, null, { pos: [0, .35, -8], px: 110, order: 2 });
+  // ---------------------------------------------------------------- SET C: the bathroom (x = 100), one cold bulb
+  const C = new THREE.Group(); C.position.set(100, 0, 0); scene.add(C); W.C = C;
+  W.mback = card(C, 1.2, 1.2, O.mirrorBack, { pos: [.25, 1.72, -2.3], px: 200, order: 2 });
+  W.tiles = card(C, O.BATH.W, O.BATH.H, O.tiles, { pos: [0, O.BATH.H / 2, -1.2], px: 220, order: 5 });
+  W.sheen = card(C, .8, .85, O.sheen, { pos: [.25, 1.725, -1.19], px: 200, add: true, order: 6 }); W.sheen.userData.keep = true;
+  W.bfloor = card(C, 5, 4, (g, w, h) => { g.fillStyle = '#4a5866'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3; for (let x = 0; x < w; x += w / 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += w / 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } },
+    { pos: [0, 0, .6], rot: [-Math.PI / 2, 0, 0], px: 80, order: 4 });
+  W.sink = card(C, .8, 1.05, O.sink, { pos: [.25, .525, -.95], px: 400, order: 9 });
+  W.bulb = card(C, .2, .6, O.bulb, { pos: [-.2, 2.75, -.9], px: 400, order: 10 });
+  W.bulbG = card(C, 2.6, 2.6, (g, w, h) => O.glow(g, w, h, '205,220,255', .1), { pos: [-.2, 2.55, -.88], px: 40, add: true, order: 11 }); W.bulbG.userData.keep = true;
+  W.bpool = card(C, 3.4, 2.8, (g, w, h) => O.glow(g, w, h, '190,210,255', .05), { pos: [-.1, 1.8, -1.18], px: 40, add: true, order: 6 }); W.bpool.userData.keep = true;
+  W.stream = card(C, .03, .14, (g, w, h) => { g.fillStyle = 'rgba(200,225,255,.8)'; g.fillRect(0, 0, w, h); }, { pos: [.47, .9, -.92], px: 400, add: true, order: 10 }); W.stream.userData.keep = true;
+  W.drops = card(C, .7, .7, null, { px: 300, order: 17, noDepth: true }); W.drops.userData.keep = true;
+  W.meB = new Stick(C, { order: 14, height: 1.72, hood: '#c84552', hoodDark: '#8e2f3a', rim: '#cfdcff', rimDir: [-.4, -1], rimW: .04, px: 380 });
+  W.refl = new Stick(C, { order: 3, height: 1.72, hood: '#c84552', hoodDark: '#8e2f3a', rim: '#cfdcff', rimDir: [-.4, -1], rimW: .03, px: 220 });
 
-  // cameras: keys per shot (world coordinates)
-  const a = (x, y, z) => [x, y, z], b = (x, y, z) => [x + 1000, y, z], c = (x, y, z) => [x + 2000, y, z];
+  // ---------------------------------------------------------------- cameras
+  const b = (x, y, z) => [x, y, z], c = (x, y, z) => [x + 100, y, z];
+  const sn = W.scrCen.clone().add(W.scrN.clone().multiplyScalar(.85));
   W.path = new CamPath([
-    { t: 0, pos: a(0, 5.8, 16), look: a(0, 6.0, -12), fov: 40, push: 1.3, drift: [.04, .02, 0] },
-    { t: 3.0, move: 'cut', pos: a(-6.8, 9.4, 1.5), look: a(-13.6, 9.6, -13.5), fov: 24, push: 0, drift: [.22, 0, 0] },
-    { t: 5.0, move: 'cut', pos: a(4.2, 9.0, 3.0), look: a(1.4, 9.3, -12.9), fov: 25, push: 1.6 },
-    { t: 7.4, move: 'glide', dur: .85, pos: a(1.5, 8.75, -9.2), look: a(1.5, 8.75, -12), fov: 26 },
-    { t: 7.4, move: 'cut', pos: b(.2, 1.4, 3.2), look: b(.3, 1.05, -2.4), fov: 34, push: -1.15, drift: [.06, 0, 0] },
-    { t: 9.0, move: 'cut', pos: b(.04, 1.2, -1.2), look: b(.14, 1.0, -2.55), fov: 28, push: -1.3 },
-    { t: 10.2, move: 'cut', pos: b(-1.3, 1.25, 1.0), look: b(-.45, 1.05, -2.2), fov: 33, push: 1.4 },
-    { t: 11.8, move: 'cut', pos: b(-.75, 3.5, -2.25), look: b(-.9, 3.55, -4), fov: 30, push: 2.2 },
-    { t: 13.0, move: 'cut', pos: b(-.22, 1.27, -1.02), look: b(.92, 1.0, -2.72), fov: 28, push: -1.1, drift: [.03, 0, 0] },
-    { t: 14.6, move: 'cut', pos: b(2.3, 2.75, -.6), look: b(2.5, 2.85, -4.0), fov: 34, push: 1.3 },
-    { t: 15.8, move: 'cut', pos: b(-.8, 1.6, 5.4), look: b(-1.9, 1.2, -2.4), fov: 40, push: 0, drift: [-.08, 0, 0] },
-    { t: 17.3, move: 'cut', pos: b(-2.55, 1.55, .55), look: b(-3.25, 1.45, -1.25), fov: 31, push: 1.6 },
-    { t: 18.9, move: 'cut', pos: b(-1.2, 1.5, 4.2), look: b(-2.3, 1.2, -1.6), fov: 38, push: -1.4 },
-    { t: 20.0, move: 'cut', pos: b(.3, 1.12, .55), look: b(-.55, 1.08, -2.15), fov: 30, push: 0, drift: [.05, 0, 0] },
-    { t: 22.4, move: 'cut', pos: c(0, 0, 12), look: c(0, -.2, -8), fov: 46, push: 0, drift: [.1, .02, 0] },
-    { t: 27.6, move: 'cut', pos: c(.4, .2, 8.6), look: c(.3, .1, -8), fov: 46, push: 1.2 },
-    { t: 30.4, move: 'cut', pos: a(0, 6.2, 19), look: a(0, 7.9, -12), fov: 42, push: -1.05, drift: [.1, .04, 0] },
-    { t: 35.5, move: 'cut', pos: a(-1.6, 9.0, 3.2), look: a(1.9, 8.8, -11.45), fov: 25, push: 1.3 },
-    { t: 39.9, move: 'glide', dur: 1.6, pos: a(1.8, 8.75, -8.6), look: a(1.7, 8.75, -12), fov: 30 },
+    { t: 0, pos: b(.05, 1.45, 2.9), look: b(.05, 1.1, -2.2), fov: 44, push: 1.2 },
+    { t: 3.3, move: 'cut', pos: b(.5, 1.75, .9), look: b(.6, 1.6, -3), fov: 42, push: 1.5 },
+    { t: 5.75, move: 'cut', pos: b(.95, 2.5, -1.8), look: b(.95, 2.55, -2.97), fov: 30, push: 2.2 },
+    { t: 6.8, move: 'cut', pos: b(-.05, 1.2, .35), look: b(-.33, 1.05, -1.72), fov: 40, push: 1.0 },
+    { t: 8.3, move: 'cut', pos: b(-.78, 1.48, -.8), look: b(.25, .95, -2.2), fov: 44, push: 1.2 },
+    { t: 9.8, move: 'cut', pos: b(-.22, 1.16, .05), look: b(-.35, 1.1, -1.72), fov: 34, push: 1.6 },
+    { t: 11.55, move: 'cut', pos: b(0, 1.22, .45), look: b(-.18, 1.0, -1.9), fov: 38, push: 1.0 },
+    { t: 14.05, move: 'cut', pos: b(.45, 1.3, .35), look: b(-.02, .95, -2.0), fov: 44, push: -1.1 },
+    { t: 16.05, move: 'cut', pos: b(-.05, 1.22, .35), look: b(-.33, 1.05, -1.72), fov: 38, push: 1.2 },
+    { t: 18.35, move: 'cut', pos: b(.05, 1.05, -.05), look: b(-.2, .98, -1.72), fov: 40, push: .8 },
+    { t: 20.75, move: 'cut', pos: b(0, 1.02, .3), look: b(-.28, .95, -1.72), fov: 40, push: 1.3 },
+    { t: 22.95, move: 'cut', pos: [sn.x, sn.y, sn.z], look: [W.scrCen.x, W.scrCen.y, W.scrCen.z], fov: 38, push: 1.0 },
+    { t: 24.75, move: 'cut', pos: c(.05, 1.35, 2.4), look: c(.05, 1.25, -1.2), fov: 50, push: .8 },
+    { t: 26.15, move: 'cut', pos: c(.05, 1.42, 1.15), look: c(.05, 1.3, -.9), fov: 38, push: 1.2 },
+    { t: 27.25, move: 'cut', pos: c(.4, 1.5, 1.5), look: c(.12, 1.5, -1.2), fov: 44, push: 1.0 },
+    { t: 28.85, move: 'cut', pos: c(.15, 1.52, 1.0), look: c(.05, 1.52, -.9), fov: 36, push: 1.4 },
+    { t: 30.5, move: 'cut', pos: b(.3, 1.02, -.2), look: b(-.15, .95, -1.8), fov: 42, push: 1.0 },
+    { t: 32.85, move: 'cut', pos: b(-.22, 1.16, -.05), look: b(-.35, 1.1, -1.72), fov: 32, push: 2.2 },
+    { t: 36.35, move: 'cut', pos: b(.05, 1.3, .75), look: b(-.1, 1.0, -2.0), fov: 42, push: -1.0 },
+    { t: 37.9, move: 'cut', pos: b(.02, .98, .05), look: b(-.2, .95, -1.72), fov: 36, push: 1.0 },
+    { t: 40.4, move: 'cut', pos: b(.25, 1.35, -.35), look: b(-2.55, 1.35, -2.95), fov: 36, push: 1.4 },
+    { t: 42.95, move: 'cut', pos: b(-1.4, 1.3, -.2), look: b(-2.65, 1.2, -2.97), fov: 40, push: -1.0 },
+    { t: 44.3, move: 'cut', pos: b(.35, 1.15, .35), look: b(-.08, .95, -1.85), fov: 40, push: 1.0 },
+    { t: 46.2, move: 'cut', pos: b(.6, 1.0, -.55), look: b(.2, .35, -1.65), fov: 50, push: .6 },
+    { t: 48.6, move: 'cut', pos: b(.15, 1.25, -.4), look: b(0, 1.12, -2.1), fov: 46, push: 1.0 },
+    { t: 50.35, move: 'cut', pos: b(-.55, .95, 1.5), look: b(-.75, .55, -1.8), fov: 46, push: .6 },
+    { t: 53.1, move: 'cut', pos: b(-1.35, 1.35, .7), look: b(-1.45, .25, -1.45), fov: 44, push: -1.0, drift: [0, .03, .04] },
   ], { fps: FPS });
-  W.path.kick(19.15, .7);
+  W.path.kick(28.35, .8).kick(48.15, .35);
 
-  // sound cues (the mix reads these)
-  CUES.push({ t: 3.0, s: 'cut' }, { t: 6.6, s: 'whoosh' }, { t: 7.4, s: 'room' }, { t: 8.7, s: 'pop' }, { t: 9.25, s: 'pop' }, { t: 9.8, s: 'pop' },
-    { t: 10.5, s: 'strum' }, { t: 11.0, s: 'strum' }, { t: 11.3, s: 'strum' }, { t: 11.9, s: 'strum' }, { t: 12.2, s: 'strum' }, { t: 12.5, s: 'strum' },
-    { t: 11.8, s: 'ticks' }, { t: 13.3, s: 'kana' }, { t: 13.7, s: 'kana' }, { t: 14.1, s: 'kana' }, { t: 14.6, s: 'shimmer' },
-    { t: 15.8, s: 'whoosh2' }, { t: 16.0, s: 'door' }, { t: 16.75, s: 'yawn' }, { t: 17.3, s: 'sting' }, { t: 19.0, s: 'crash' }, { t: 22.4, s: 'whoosh' }, { t: 23.0, s: 'tick' },
-    { t: 27.6, s: 'sting' }, { t: 29.3, s: 'hit' }, { t: 30.4, s: 'whoosh2' }, { t: 31.2, s: 'boom' }, { t: 35.5, s: 'cut' }, { t: 38.2, s: 'whoosh' });
+  // sound cues (the mix reads these; their sounds are in muzik.py)
+  CUES.push({ t: 3.3, s: 'whoosh' }, { t: 4.72, s: 'boom' }, { t: 5.75, s: 'cut' }, { t: 9.8, s: 'cut' }, { t: 22.95, s: 'cut' }, { t: 24.75, s: 'whoosh2' }, { t: 30.5, s: 'whoosh' },
+    { t: 40.4, s: 'cut' }, { t: 50.35, s: 'cut' });
+  for (const t of [5.8, 6.3]) CUES.push({ t, s: 'tick' });
+  for (const [a] of SEC.slice(1)) CUES.push({ t: a - ROLL / 2, s: 'sayac' });
+  for (const t of fires) CUES.push({ t, s: 'oyun' });
+  for (const [a, b2] of [[6.9, 9.8], [20.75, 22.95], [30.5, 32.85], [36.35, 40.4], [44.0, 44.3]]) for (let t = a; t < b2; t += .11) if ((t * 7.3) % 1 < .55) CUES.push({ t, s: 'tus' });
+  CUES.push({ t: 12.5, s: 'fincan_al' }, { t: 13.33, s: 'yudum' }, { t: 14.55, s: 'fincan' }, { t: 17.95, s: 'irkil' }, { t: 18.85, s: 'kutu_al' }, { t: 19.45, s: 'kutu' }, { t: 20.2, s: 'yutkun' }, { t: 20.9, s: 'kutu_koy' });
+  for (let t = 20.8; t < 23.0; t += .43) CUES.push({ t, s: 'kalp' });
+  for (let t = 24.85; t < 25.75; t += .19) CUES.push({ t, s: 'adim' });
+  CUES.push({ t: 25.75, s: 'musluk' }, { t: 26.43, s: 'su' }, { t: 28.35, s: 'tokat' }, { t: 36.25, s: 'irkil' });
+  for (const t of [39.5, 39.95, 40.35]) CUES.push({ t, s: 'zonk' });
+  CUES.push({ t: 41.35, s: 'golge' }, { t: 45.8, s: 'fincan_al' }, { t: 48.15, s: 'kirilma' }, { t: OFF, s: 'kapan' }, { t: 52.55, s: 'yigil' });
+  for (let t = 53.6; t < 57.6; t += 2.1) CUES.push({ t, s: 'nefes' });
   CUES.push(...barCues(TIGHT));
   ctx.W = W;
 }
 
-// what a character holds is drawn inside his own card (so it shares his rim and depth): W[key] = a held thing or null (props.js)
-const extraFor = key => (g, J, tx, ty, px, sil, when) => drawHeld(W[key], g, J, tx, ty, px, sil, when);
-const ME = { x: -.62, z: -2.15 };          // where the hero sits in the room
-const ROMAJI = ['a', 'i', 'u', 'e', 'o', 'ka', 'ki', 'ku', 'sa', 'shi', 'nichi', 'hon', 'go'];
+// what he holds is painted inside his own card (it shares his rim and depth): a mug (props.js), a can, and the headset
+const heldFor = key => (g, J, tx, ty, px, sil, when) => {
+  const h = W[key];
+  if (h && h.kind === 'mug') drawHeld(h, g, J, tx, ty, px, sil, when);
+  if (h && h.kind === 'can' && when === 'front') {
+    const hand = J.arms[0][2], u = px; g.save(); g.translate(tx(hand[0]), ty(hand[1])); g.rotate(-(h.tilt || 0));
+    if (sil) { g.fillStyle = '#000'; g.fillRect(-.27 * u, -.2 * u, .22 * u, .38 * u); }
+    else { g.translate(-.27 * u, -.2 * u); O.can(g, .22 * u, .38 * u, O.CANC[0]); g.translate(.27 * u, .2 * u);
+      if (h.fizz > 0) { g.fillStyle = `rgba(255,255,255,${.8 * h.fizz})`; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((-.16 + Math.sin(i * 2.3) * .05) * u, (-.24 - i * .04 * h.fizz) * u, .014 * u, 0, 7); g.fill(); } } }
+    g.fillStyle = sil ? '#000' : '#08070b'; g.beginPath(); g.ellipse(-.02 * u, 0, .07 * u, .12 * u, .1, 0, 7); g.fill();
+    g.restore();
+  }
+  if (W.headset && when === 'front' && key === 'held') {
+    const hx = tx(J.head[0]), hy = ty(J.head[1]), u = px, ink = sil ? '#000' : '#1b1922';
+    g.save(); g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = .1 * u;
+    g.beginPath(); g.arc(hx - .04 * u, hy, .56 * u, Math.PI * 1.08, Math.PI * 1.92); g.stroke();                       // the band
+    g.fillStyle = ink; g.beginPath(); g.ellipse(hx - .3 * u, hy + .04 * u, .15 * u, .2 * u, 0, 0, 7); g.fill();     // the ear cup
+    if (!sil) { g.strokeStyle = '#ff8a3c'; g.lineWidth = .025 * u; g.beginPath(); g.ellipse(hx - .3 * u, hy + .04 * u, .1 * u, .14 * u, 0, 0, 7); g.stroke(); }
+    g.strokeStyle = ink; g.lineWidth = .035 * u; g.beginPath(); g.moveTo(hx - .25 * u, hy + .18 * u); g.quadraticCurveTo(hx - .05 * u, hy + .36 * u, hx + .22 * u, hy + .3 * u); g.stroke();   // the mic
+    g.restore();
+  }
+};
 
-const blinkAt = (t, seed) => { const p = 2.6 + (seed % 3) * .7, x = (t + seed * .37) % p; return x < .12 ? 1 - Math.abs(x - .06) / .06 : 0; };
+const hu = 1.72 / 4.45;                                 // one head unit in metres (stick.js)
+const toHU = ([x, y]) => [(x - ME.x) / hu, y / hu];      // a point of the room -> his head units (he does not flip)
+const blinkAt = (t, seed) => { const p = 2.4 + (seed % 3) * .7, x = (t + seed * .37) % p; return x < .12 ? 1 - Math.abs(x - .06) / .06 : 0; };
+const pulse = (t, at, w = .12) => Math.exp(-Math.pow((t - at) / w, 2));
+const between = (t, a, b) => t >= a && t < b;
+
+// his hands on the keyboard (back hand) and the mouse (front hand), with clicks and an optional tremble
+function playArms(base, t, { tremble = 0, click = 1 } = {}) {
+  const f = fireAt(t) * click, tr = tremble * .03;
+  const m = toHU([-.02, O.DESK.top + .035]), k = toHU([-.12, O.DESK.top + .05]);
+  m[1] -= f * .05; m[0] += Math.sin(t * 57) * tr; m[1] += Math.sin(t * 43 + 1) * tr;
+  k[1] += Math.max(0, Math.sin(t * 31)) * .04 * click; k[0] += Math.sin(t * 61) * tr * .7;
+  return [armTo(base, m), armTo(base, k)];
+}
 
 export function frame(t, ctx) {
-  const { cam } = ctx, s = shotAt(t), name = SH[s][1];
-  W.A.visible = EXT.includes(name); W.B.visible = ROOMS.includes(name); W.C.visible = name === 'kart' || name === 'kart2';
-  const look = { bars: BARS.rest, tight: tightAt(t, TIGHT, FPS), vignette: .58, vigSize: 1, grain: .022, bloom: .6, bloomAt: .8, sat: .9, contrast: 1.0, lift: [.045, .038, .062] };
-  W.path.apply(cam, t);
+  const { cam } = ctx, s = shotAt(t), name = SH[s][1], sec = secAt(t);
+  const bath = BATHS.includes(name);
+  W.B.visible = !bath; W.C.visible = bath;
+  const kT = tightAt(t, TIGHT, FPS);
+  const look = { bars: BARS.rest, tight: kT, vignette: .62, vigSize: 1, grain: .024, bloom: .7, bloomAt: .78, sat: .9, contrast: 1.02, lift: [.045, .038, .062] };
+  const cs = W.path.apply(cam, t);
+  let subj = null, coc = 12, range = 1.2;
 
-  // ---- exterior
-  if (W.A.visible) {
-    const dawn = name === 'baslik' || name === 'son' ? 1 : 0;
-    W.skyD.material.opacity = dawn; W.moon.visible = W.moonG.visible = !dawn;
-    W.sun.material.opacity = dawn * (.75 + .25 * ramp(t, 30.4, 36)); W.sun.position.y = 30 + 16 * ramp(t, 30.4, 40);
-    W.rays.material.opacity = dawn * .3; W.rays.rotation.z = t * .02; W.rays.position.y = W.sun.position.y;
-    W.birds.material.opacity = dawn; W.birds.position.x = -22 + (t - 30.4) * 8;
-    tintGroup(W.A, dawn ? DAWN_EXT : NIGHT_EXT);
-    Sk.update(W, t, name, cam);
-    const P0 = W.dust0, p = W.dust.geometry.attributes.position.array;
-    for (let i = 0; i < p.length; i += 3) { p[i] = P0[i] + Math.sin(t * .3 + i) * .6 + t * .15; p[i + 1] = P0[i + 1] + Math.sin(t * .23 + i * .7) * .5; }
-    W.dust.geometry.attributes.position.needsUpdate = true;
-    const L = { dis: { focus: 28.5, coc: 6, range: 12, nearK: 1.3, sat: .76 }, pencereler: { focus: 16.5, coc: 10, range: 3.5, nearK: 2, sat: .76 }, cephe: { focus: 16.2, coc: 10, range: 3, nearK: 2, sat: .76 },
-      baslik: { focus: 31.5, coc: 6, range: 14, nearK: 1.3, sat: .8, tint: [1.02, .98, .96] }, son: { focus: 15.1, coc: 10, range: 3.5, nearK: 2, sat: .8, tint: [1.02, .98, .96] } };
-    Object.assign(look, L[name]);
-    if (name === 'cephe' || name === 'son') {
-      const hero = name === 'son' ? new THREE.Vector3(1.9, 9.0, -11.45) : new THREE.Vector3(1.3, 8.6, -12.85), fwd = cam.getWorldDirection(new THREE.Vector3());
-      const d = Math.max(1.5, hero.sub(cam.position).dot(fwd)); look.range *= Math.max(.25, d / look.focus); look.focus = d;
-    }
-    if (name === 'cephe') look.flash = .55 * ramp(t, 7.05, 7.4);           // whoosh into the window
-    if (name === 'son') look.fade = ramp(t, 39.45, 40);
-  }
-
-  // ---- room
   if (W.B.visible) {
-    const day = DAY.includes(name) ? 1 : name === 'gokyuzu' ? smoother(ramp(t, 14.7, 15.75)) : 0;
-    tintGroup(W.B, NIGHT_IN.clone().lerp(DAWN, day));
-    const ct = new THREE.Color('#ffffff').lerp(NIGHT_IN, .35 * (1 - day));       // people: lit, a little cooler at night
-    W.me.mesh.material.color.copy(ct); W.pal.mesh.material.color.copy(ct);
-    W.rSkyD.material.opacity = day; W.rSun.material.opacity = day; W.rSun.position.y = -1 + 7 * day;
-    W.rMoon.position.y = 9 - 9 * day; W.rMoon.visible = day < .98;
-    const lk = name === 'japonca' ? .68 : 1;                // the laptop shot looks straight into the lamp's pool on the wall
-    W.lampGlow.material.opacity = .48 * (1 - day) * lk; W.lampPool.material.opacity = (.95 * (1 - day) + .1) * lk;
-    W.moonShaft.material.opacity = .35 * (1 - day); W.sunShaft.material.opacity = .6 * day;
-    const mins = clockMins(t), key = Math.round(mins * 4);
-    if (key !== W.clockTime) { W.clockTime = key; const P2 = W.clock.userData.paint; P2.g.clearRect(0, 0, P2.w, P2.h); Rm.clockFace(P2.g, P2.w, P2.h, Math.floor(mins / 60), mins % 60); P2.tex.needsUpdate = true; }
-    drawStack(t);
-    drawLaptop(t, name, day);
-    W.mugM.visible = !DAY.includes(name);                    // by day the mug is in his hand
-    drawNotes(t, name === 'gitar');
-    // the tower stands until 19.0, then rains on the friend
-    const towerOn = DAY.includes(name);
-    for (const b of W.tower) {
-      b.m.visible = towerOn;
-      const tf = t - 19.0 - b.delay;
-      if (tf <= 0 || !towerOn) { b.m.position.set(b.x0, b.y0, -1.55); b.m.rotation.z = 0; continue; }
-      const tl = Math.sqrt(Math.max(0, (b.y0 - b.th / 2) / 4.9)), land = tf >= tl;
-      b.m.position.set(b.x0 + b.vx * Math.min(tf, tl), Math.max(b.th / 2 + b.rest, b.y0 - 4.9 * tf * tf), -1.55 + b.dz * Math.min(tf, tl));
-      b.m.rotation.z = land ? b.restRot : b.spin * tf;
-    }
-    // ME
-    // Hands are placed by reach: the prop says where they go (props.js).
-    const legs = [[0, 0], [6, -4]];
-    if (name === 'oda' || name === 'yigin') {
-      const flick = Math.min(1, [8.7, 9.25, 9.8].map(x => Math.exp(-Math.pow((t - x) / .14, 2))).reduce((a, b) => a + b));
-      const a = readPose({ sit: 1, lean: 7 + flick * 2, legs, head: -8 }, flick);
-      W.held = t < 9.95 ? a.held : null;
-      W.me.set(a.pose, { look: .7, expr: flick > .4 ? 'grin' : 'smile', blink: blinkAt(t, 1) });
-    } else if (name === 'gitar' || name === 'saat') {
-      const st = Math.min(1, [10.5, 11.0, 11.3, 11.9, 12.2, 12.5].map(x => Math.exp(-Math.pow((t - x) / .09, 2))).reduce((a, b) => a + b));
-      const chord = smoother(ramp(t, 11.1, 11.26)) - .6 * smoother(ramp(t, 12.0, 12.16));
-      const a = guitarPose({ sit: 1, lean: 3, legs: [[0, 0], [8, -6]], head: 4 + Math.sin(t * 6) * 3 }, st, chord);
-      W.held = a.held;
-      W.me.set(a.pose, { look: .5, expr: 'happy', blink: 0 });
-    } else if (name === 'japonca' || name === 'gokyuzu') {
-      W.held = null;
-      W.me.set({ sit: 1, lean: 9, legs, arms: [[62, 38], [52, 50]], head: -4 }, { look: .7, expr: 'smile', blink: blinkAt(t, 2) });
-    } else {
-      // dawn: leaning back with the mug. He glances over his shoulder at the door, answers, then takes one sip (21.55 s).
-      const base = { sit: 1, lean: -4, legs: [[-2, 26], [5, -3]], head: 3 }, Jb = joints(base);
-      const sipAt = name === 'yakin' ? 21.55 : null;
-      let look = lerp(.5, -.45, smoother(ramp(t, 16.2, 16.5)));
-      if (name === 'yakin') look = lerp(-.4, .15, smoother(ramp(t, 20.2, 20.5)));
-      const a = mugPose(base, look, t, sipAt, { other: [Jb.hip[0] + .6, Jb.hip[1] + .13] });
-      look = lerp(look, .72, a.k);
-      const talk = t > 20.4 && t < 21.05 && Math.sin(t * 38) > 0, shock = name === 'kule' && t > 19.05 && t < 19.75;
-      W.held = a.held;
-      W.me.set(a.pose, { look, expr: a.k > .45 ? 'happy' : talk ? 'o' : shock ? 'surprised' : name === 'yakin' && t > 20.3 ? 'smug' : 'smile', blink: blinkAt(t, 3) });
-    }
-    // PAL: the door opens at 16.0, he walks out yawning, freezes, books rain on him
-    W.pal.mesh.visible = DAY.includes(name);
-    W.doorPiv.rotation.y = DAY.includes(name) ? -1.5 * smoother(ramp(t, 15.95, 16.5)) : 0;
-    if (W.pal.mesh.visible) {
-      const wk = ramp(t, 16.15, 16.85), x = lerp(-4.8, -3.25, smoother(wk));
-      const yawn = Math.exp(-Math.pow((t - 16.95) / .3, 2)), froze = t > 17.2;
-      let pose = { ...walk(t * 1.7, wk < 1 ? 1 : 0) }, face = { look: .5, expr: 'tired', blink: 0 };
-      if (wk >= 1) { pose = { arms: [[150 * yawn, 30], [-150 * yawn, -30]], legs: [[4, 0], [-4, 0]], lean: -4 * yawn }; face = { look: .4, expr: yawn > .3 ? 'yawn' : 'tired' }; }
-      if (froze) {
-        const k = smoother(ramp(t, 17.2, 17.32)), talk = t > 17.45 && t < 19.4 && Math.sin(t * 34) > -.2;
-        pose = { arms: [[30 * k, 40], [-20, -20]], legs: [[4, 0], [-4, 0]], lean: -7 * k, hipY: .05 * k };
-        face = { look: .55, expr: talk ? 'surprised' : 'surprised', blink: 0 };
-        if (t > 19.05) { const c = smoother(ramp(t, 19.05, 19.2)); pose = { arms: [[150 * c, 70 * c], [-150 * c, -70 * c]], legs: [[8, 0], [-8, 0]], lean: -3, hipY: -.1 * c, sit: .15 * c }; face = { look: .2, expr: t > 19.6 ? 'tired' : 'surprised' }; }
+    // ---- the light: the monitor (warm, flickering with the game) until it goes dark; then only the moon in the curtain gap
+    const on = 1 - smoother(ramp(t, OFF, OFF + .5)), fl = 1 + .35 * fireAt(t) + .05 * Math.sin(t * 13);
+    tintGroup(W.B, NIGHT_IN.clone().lerp(DARK_IN, 1 - on));
+    W.scrGlow.material.opacity = .4 * on * fl; W.wallPool.material.opacity = .55 * on * fl; W.deskPool.material.opacity = .5 * on * fl;
+    W.floorPool.material.opacity = .3 * on * fl; W.led.material.opacity = .55 * on;
+    W.standby.material.opacity = t > OFF + .6 ? .8 : 0; W.moonPool.material.opacity = .45 * smoother(ramp(t, OFF + .3, OFF + 2.5));
+    const tod = (SEC[sec][1] % 24), day = tod >= 7 && tod <= 18;           // the time of day in the curtain gap
+    W.sliver.material.color.set(day ? '#fff1d8' : tod === 6 ? '#ffb88a' : '#9fb0ff'); W.sliverG.material.color.copy(W.sliver.material.color);
+    W.sliver.material.opacity = day ? .9 : .65; W.sliverG.material.opacity = day ? .22 : .16;
+    // ---- the clock on the wall: the time of day
+    const mins = (tod * 60 + Math.floor((t - SEC[sec][0]) * 2) % 60 + 1440) % 1440;
+    if (mins !== W.clockKey) { W.clockKey = mins; const P2 = W.clock.userData.paint; P2.g.clearRect(0, 0, P2.w, P2.h); Rm.clockFace(P2.g, P2.w, P2.h, Math.floor(mins / 60), mins % 60); P2.tex.needsUpdate = true; }
+    // ---- the screen
+    const dead = name === 'mikro' ? smoother(ramp(t, 33.9, 34.4)) : 0;
+    const PS = W.screen.userData.paint;
+    O.game(PS.g, PS.w, PS.h, { t, fire: fireAt(t), dead, off: clamp01((t - OFF) / .5), ghost: name === 'bulanik' ? smoother(ramp(t, 23.0, 23.8)) : 0, hp: .9 - sec * .14, score: Math.floor(t * 731) });
+    PS.tex.needsUpdate = true; W.screen.material.color.setScalar(.82);
+    // ---- the pile: mugs and cans
+    const nc = cupsAt(t), nk = cansAt(t);
+    W.cups.forEach((m, i) => { m.visible = i < nc; });
+    if (sec === 1) W.cups[0].position.set(MUG8[0], O.DESK.top + .0475, MUG8[1]); else W.cups[0].position.set(CUP_POS[0][0], O.DESK.top + .0475, CUP_POS[0][1]);
+    if (sec === 2) W.cans[0].position.set(CAN20[0], O.DESK.top + .0625, CAN20[1]); else W.cans[0].position.set(CAN_POS[0][0], O.DESK.top + .0625, CAN_POS[0][1]);
+    W.cans.forEach((m, i) => { m.visible = i < nk; });
+    W.coat.material.color.setScalar(name === 'mont' ? .8 : name === 'kose' ? .22 : .5); W.coatLight.material.opacity = name === 'mont' ? .18 : 0;
+    W.shadow.visible = name === 'kose';
+    if (W.shadow.visible) { const k = smoother(ramp(t, 41.4, 42.0)); W.shadow.material.opacity = .35 + .6 * k; W.shadow.position.x = -2.4 + Math.sin((t - 41.4) * 2.2) * .12 * k; W.shadow.scale.set(1 + .05 * Math.sin(t * 1.7) * k, 1.15 + .08 * k, 1); }
+    W.shards.visible = t > 48.15; W.fallMug.visible = false; W.heart.visible = false; W.rings.visible = false; W.zed.visible = false;
+    W.fullMug.visible = (sec === 1 && t < 12.45) || (sec === 5 && t < 45.8);
+    const fm = sec === 1 ? MUG8 : MUG50; W.fullMug.position.set(fm[0], O.DESK.top + .0475, fm[1]);
+    W.fullCan.visible = sec === 2 && t < 18.85; W.fullCan.position.set(CAN20[0], O.DESK.top + .0625, CAN20[1]);
+
+    // ---- him
+    W.headset = t < 22.95 || t > 30.5;
+    W.me.o.rim = on > .5 ? '#ffb27a' : '#a9b8ff'; W.me.o.rimDir = on > .5 ? [1, -.15] : [1, -.7];
+    W.me.mesh.material.color.copy(new THREE.Color('#ffffff').lerp(NIGHT_IN, .3 + .35 * (1 - on)));
+    W.me.mesh.rotation.z = 0; W.me.at(ME.x, 0, ME.z); W.held = null;
+    let base = { sit: 1, lean: 9, legs: [[0, 0], [6, -4]], head: 0 }, face = { look: .7, expr: 'smile', blink: blinkAt(t, 1) }, pose = null;
+    if (sec === 0) {
+      face.expr = t > 6.85 && t < 8.3 ? (between(t, 6.9, 8.1) && Math.sin(t * 36) > 0 ? 'o' : 'grin') : 'grin';
+      if (t > 8.3) face.expr = fireAt(t) > .5 ? 'grin' : 'smug';
+      base.lean = 10 + 3 * fireAt(t);
+    } else if (sec === 1) {
+      if (t < 11.55) { const k = smoother(ramp(t, 10.0, 11.3)); face = { look: .65, expr: 'tired', blink: .15 + .6 * k * (.85 + .15 * Math.sin(t * 5)) }; base.lean = 9 + 5 * k; base.head = -6 * k; }
+      else {
+        // the coffee: reach for the mug (12.2 - 12.5), one sip (13.45), set it down (14.3 - 14.55)
+        const sipAt = 13.45, a = mugPose(base, .7, t, sipAt, { other: toHU([-.12, O.DESK.top + .05]) });
+        const desk = toHU([MUG8[0] + .03, O.DESK.top + .05]);
+        let hand = null;
+        if (t < 12.2) { W.held = null; pose = { ...base, arms: playArms(base, t, { click: .4 }) }; }
+        else if (t < 14.55) {
+          const kin = smoother(ramp(t, 12.2, 12.5)), kout = smoother(ramp(t, 14.25, 14.55));
+          W.held = t > 12.45 && t < 14.5 ? a.held : null;
+          pose = a.pose;
+          if (kin < 1) { hand = desk.map((v, i) => lerp(v, joints(base).sh[i] + [.64, -.46][i], kin)); pose = { ...base, arms: [armTo(base, hand), a.pose.arms[1]] }; }
+          if (kout > 0) { hand = desk.map((v, i) => lerp(joints(base).sh[i] + [.64, -.46][i], v, kout)); pose = { ...base, arms: [armTo(base, hand), a.pose.arms[1]] }; }
+        } else pose = { ...base, arms: playArms(base, t, { click: .6 }) };
+        const k = a.k; face = { look: lerp(.7, .72, k), expr: k > .45 ? 'happy' : t > 14.3 && t < 15.25 ? 'surprised' : 'smile', blink: 0 };
+        if (t > 15.3) { const d = smoother(ramp(t, 15.3, 15.7)); face = { look: .65, expr: 'tired', blink: .5 * d }; base.lean = 9 + 4 * d; }
       }
-      W.pal.at(x, 0, -1.25).set(pose, face);
+    } else if (sec === 2) {
+      if (t < 18.35) {
+        // a yawn (16.3 - 17.1), then the head drops ("düşüyor") and snaps back up
+        const yw = smoother(ramp(t, 16.25, 16.5)) * (1 - smoother(ramp(t, 17.0, 17.25)));
+        const drop = smoother(ramp(t, 17.55, 17.85)) * (1 - smoother(ramp(t, 17.92, 18.02)));
+        base.lean = 9 - 7 * yw + 24 * drop; base.head = -14 * drop;
+        const J = joints(base), M = mouthOf(J, .6);
+        pose = { ...base, arms: [playArms(base, t, { click: .2 })[0], yw > .05 ? armTo(base, [M[0] + .12 * yw, M[1] - .05]) : playArms(base, t)[1]] };
+        face = { look: .6, expr: yw > .3 ? 'yawn' : drop > .3 ? 'happy' : t > 17.95 && t < 18.3 ? 'surprised' : 'tired', blink: 0 };
+      } else if (t < 20.95) {
+        // the energy drink: pick it up (18.7 - 19.0), crack it open (19.45), one long gulp (20.2), set it down (20.65 - 20.95)
+        const a = mugPose(base, .7, t, 20.2, {});
+        const desk = toHU([CAN20[0] + .02, O.DESK.top + .07]), rest = joints(base).sh.map((v, i) => v + [.64, -.46][i]);
+        const kin = smoother(ramp(t, 18.6, 18.95)), kout = smoother(ramp(t, 20.65, 20.95));
+        let arms = a.pose.arms;
+        if (kin < 1) arms = [armTo(base, desk.map((v, i) => lerp(v, rest[i], kin))), playArms(base, t)[1]];
+        else if (kout > 0) arms = [armTo(base, rest.map((v, i) => lerp(v, desk[i], kout))), playArms(base, t)[1]];
+        const open = pulse(t, 19.45, .18);
+        if (t > 19.15 && t < 19.75) arms = [arms[0], armTo(base, [rest[0] - .18, rest[1] + .3 - open * .05])];
+        W.held = t > 18.9 && t < 20.9 ? { kind: 'can', tilt: a.held.tilt * 1.3, fizz: ramp(t, 19.45, 19.6) * (1 - ramp(t, 19.9, 20.1)) } : null;
+        pose = { ...base, arms };
+        face = { look: .7, expr: a.k > .45 ? 'happy' : t > 19.45 && t < 19.7 ? 'grin' : 'smile', blink: blinkAt(t, 2) };
+      } else {
+        // the racing heart: he plays on, tense
+        pose = { ...base, lean: 12, arms: playArms({ ...base, lean: 12 }, t) }; face = { look: .7, expr: 'grin', blink: blinkAt(t, 3) };
+        const J = joints(pose), ch = [J.neck[0] * .7 + J.hip[0] * .3 + .12, J.neck[1] * .7 + J.hip[1] * .3];
+        W.heart.visible = true; W.heart.position.set(ME.x + ch[0] * hu, ch[1] * hu, ME.z + .04);
+        const beat = (t - 20.8) % .43, k = Math.exp(-beat / .09) + .6 * Math.exp(-Math.max(0, beat - .14) / .07) * (beat > .14 ? 1 : 0);
+        W.heart.scale.setScalar(.8 + .3 * k); W.heart.material.opacity = .25 + .5 * k;
+      }
+    } else if (sec === 3) {
+      pose = { ...base, lean: 4, head: 4, arms: playArms({ ...base, lean: 4 }, t, { click: .3 }) }; face = { look: .7, expr: 'tired', blink: .3 };
+    } else if (sec === 4) {
+      if (name === 'mikro') {
+        // micro sleep: eyes open, nobody home; the game is lost; at 36.25 he jolts
+        const nod = smoother(ramp(t, 33.0, 36.0));
+        base.lean = 9 + 6 * nod; base.head = -8 * nod;
+        pose = { ...base, arms: playArms(base, 32.85, { click: 0 }) }; face = { look: .55, expr: 'neutral', blink: 0 };
+        if (t > 36.2) face.expr = 'surprised';
+      } else if (name === 'irkilme') {
+        pose = { ...base, arms: playArms(base, t) }; face = { look: .7, expr: t < 36.75 ? 'surprised' : 'smile', blink: blinkAt(t, 4) };
+      } else { pose = { ...base, arms: playArms(base, t) }; face = { look: .7, expr: 'neutral', blink: 0 }; }
+    } else {
+      // 50 h: trembling hands, a throbbing head; the shadow; the last coffee; the fall
+      const tr = 1;
+      if (t < 44.3) {
+        pose = { ...base, lean: 13, head: -4, arms: playArms({ ...base, lean: 13, head: -4 }, t, { tremble: tr, click: .5 }) }; face = { look: .65, expr: 'tired', blink: .25 };
+        if (name === 'kose' && t > 41.0) face = { look: -.3, expr: 'surprised', blink: 0 };
+        if (name === 'titreme') { W.rings.visible = true; const J = joints(pose); W.rings.position.set(ME.x + J.head[0] * hu, J.head[1] * hu, ME.z + .05);
+          const P2 = W.rings.userData.paint; O.rings(P2.g, P2.w, P2.h, [39.5, 39.95, 40.35].map(a => (t - a) / .6)); P2.tex.needsUpdate = true; }
+      } else if (t < 48.6) {
+        // reach for the last mug (44.6 - 45.8), it slips (46.45) and falls in slow motion; it breaks at 48.15
+        base.lean = 18; const J = joints(base);
+        const mugAt = toHU([MUG50[0] + .03, O.DESK.top + .05]), lift = toHU([MUG50[0] + .01, O.DESK.top + .14]);
+        const kr = smoother(ramp(t, 44.6, 45.8)), kl = smoother(ramp(t, 45.85, 46.35));
+        const restH = J.sh.map((v, i) => v + [.45, -.5][i]);
+        let hand = restH.map((v, i) => lerp(v, mugAt[i], kr)); hand = hand.map((v, i) => lerp(v, lift[i], kl));
+        const shake = .035 * (1 + kl); hand[0] += Math.sin(t * 53) * shake; hand[1] += Math.sin(t * 41 + 2) * shake;
+        if (t > 46.45) hand[1] += .04 * Math.sin((t - 46.45) * 3);
+        pose = { ...base, arms: [armTo(base, hand), playArms(base, t, { tremble: 1, click: 0 })[1]] };
+        W.held = t > 45.8 && t < 46.45 ? { kind: 'mug', tilt: 0, steam: .6, t } : null;
+        face = { look: .6, expr: 'tired', blink: .35 };
+        if (t > 46.45) {
+          face.expr = 'surprised';
+          const hw = [ME.x + hand[0] * hu - .1, hand[1] * hu], f = smoother(ramp(t, 46.45, 48.15));
+          W.fallMug.visible = t < 48.15;
+          W.fallMug.position.set(lerp(hw[0], .22, f), lerp(hw[1] - .02, .05, f * f * (1.2 - .2 * f)), lerp(ME.z, -1.62, f));
+          W.fallMug.rotation.z = f * 2.2;
+        }
+      } else if (t < 50.35) {
+        pose = { ...base, lean: 14, head: -6, arms: [armTo(base, toHU([.1, .82])), playArms(base, t, { tremble: 1, click: 0 })[1]] };
+        face = { look: .6, expr: 'tired', blink: .5 + .3 * ramp(t, OFF, OFF + .8) };
+      } else {
+        // he slumps (50.4 - 51.3) and slides from the chair to the floor (51.4 - 52.6); then he sleeps
+        const sl = smoother(ramp(t, 50.4, 51.3)), fa = smoother(ramp(t, 51.4, 52.6));
+        const lie = { sit: 1 - fa, lean: lerp(9 + 22 * sl, 0, fa), head: -14 * sl * (1 - fa), legs: [[lerp(0, 22, fa), lerp(0, -38, fa)], [lerp(6, 10, fa), lerp(-4, -18, fa)]],
+          arms: [[lerp(10, 8, fa), lerp(-10, 12, fa)], [lerp(0, 4, fa), lerp(-5, 16, fa)]], hipY: 0 };
+        const br = t > 52.6 ? Math.sin((t - 52.6) * Math.PI * 2 / 2.1) : 0;
+        lie.lean += br * 1.2;
+        pose = lie; face = { look: .3, expr: 'happy', blink: 1 };
+        W.me.mesh.rotation.z = fa * Math.PI / 2;
+        W.me.mesh.position.set(ME.x + .25 * fa, .5 * hu * fa * Math.sin(fa * Math.PI / 2), ME.z + .3 * fa);
+        if (t > 54.2) { W.zed.visible = true; const a = (t - 54.2) % 2.4 / 2.4; W.zed.position.set(ME.x - 1.0 + a * .12, .45 + a * .45, ME.z + .35); W.zed.scale.setScalar(.6 + a * .8);
+          O.zed(W.zed.userData.paint.g, W.zed.userData.paint.w, W.zed.userData.paint.h, Math.min(1, a * 4) * (1 - a)); W.zed.userData.paint.tex.needsUpdate = true; }
+      }
     }
-    const dawnLook = { tint: [1.04, 1, .95], sat: .92 };
-    const L = { oda: { focus: 5.7, coc: 12, range: 3.5, sat: .82 }, yigin: { focus: 1.4, coc: 16, range: .7, nearK: 3 }, gitar: { focus: 3.4, coc: 14, range: 2.2, sat: .82 },
-      saat: { focus: 1.75, coc: 14, range: 1.0, sat: .72 }, japonca: { focus: 2.12, coc: 18, range: 1.0, nearK: 3 }, gokyuzu: { focus: 3.4, coc: 12, range: 2 },
-      safak: { focus: 7.4, coc: 10, range: 4, ...dawnLook }, arkadas: { focus: 1.95, coc: 16, range: 1.2, ...dawnLook }, kule: { focus: 5.8, coc: 10, range: 3.5, ...dawnLook },
-      yakin: { focus: 2.85, coc: 16, range: 1.5, ...dawnLook, sat: 1.0 } };
-    Object.assign(look, L[name]);
-    if (name === 'gokyuzu') look.flash = .35 * Math.exp(-Math.pow((t - 15.75) / .08, 2));
-    const P0 = W.rdust0, p = W.rdust.geometry.attributes.position.array;
-    for (let i = 0; i < p.length; i += 3) { p[i] = P0[i] + Math.sin(t * .2 + i) * .25; p[i + 1] = P0[i + 1] + Math.sin(t * .17 + i * .5) * .2 + t * .01; }
-    W.rdust.geometry.attributes.position.needsUpdate = true;
+    W.me.set(pose || { ...base, arms: playArms(base, t) }, face);
+    // the hero for the focus
+    const J = joints(W.me.pose), hd = new THREE.Vector3(W.me.mesh.position.x + J.head[0] * hu, J.head[1] * hu, ME.z);
+    const hand = new THREE.Vector3(ME.x + J.arms[0][2][0] * hu, J.arms[0][2][1] * hu, ME.z);
+    const SUB = { acilis: [hd, 8, 3], baslik: [W.scrCen, 10, 2], saat: [new THREE.Vector3(.95, 2.55, -2.97), 14, .6], yuz: [hd, 16, .5], eller: [new THREE.Vector3(.05, .9, -2.0), 14, .9],
+      gozler: [hd, 16, .4], kahve: [hd, 12, 1.2], masa: [new THREE.Vector3(.1, .9, -1.95), 12, 1.2], esneme: [hd, 14, .7], kutu: [hand, 16, .5], kalp: [hd, 14, .7],
+      bulanik: [W.scrCen, 26, .05], mouse: [hand, 16, .45], mikro: [hd, 18, .3], irkilme: [hd, 12, 1.4], titreme: [hand, 16, .5],
+      kose: [new THREE.Vector3(-2.6, 1.3, -2.96), 18, .8], mont: [new THREE.Vector3(-2.6, 1.3, -2.96), 12, .8], uzanis: [hand, 14, .6],
+      dusus: [W.fallMug.visible ? W.fallMug.position.clone() : new THREE.Vector3(.22, .05, -1.62), 18, .45], ekran: [hd, 14, .8], yigilma: [hd, 12, 1.5], son: [hd, 12, 1.4] };
+    [subj, coc, range] = SUB[name];
+    if (name === 'bulanik') look.nearK = .1;
+    if (name === 'kose' || name === 'mont') look.nearK = 3;
+    if (name === 'son') look.fade = smoother(ramp(t, 57.1, 58.0));
+    look.lift = on > .5 ? [.045, .038, .062] : [.04, .04, .07];
+    if (on < .5) { look.sat = .8; look.gain = [.86, .9, 1.05]; }
   }
 
-  // ---- number card
-  if (W.C.visible) { drawGrid(t); drawLines(t); Object.assign(look, { coc: 0, vignette: .7, bloomAt: .7, bloom: .8 }); }
+  if (W.C.visible) {
+    // ---- the bathroom: he runs in, splashes cold water on his face, slaps himself, shouts at the mirror
+    tintGroup(W.C, BATH_T);
+    W.meB.mesh.material.color.copy(new THREE.Color('#ffffff').lerp(BATH_T, .25)); W.refl.mesh.material.color.copy(new THREE.Color('#9aa8c8').lerp(new THREE.Color('#4a5878'), .3));
+    W.stream.visible = t > 25.75; W.stream.material.opacity = .7;
+    const bulbFl = 1 + .06 * Math.sin(t * 50) * Math.sin(t * 7);
+    W.bulbG.material.opacity = .55 * bulbFl; W.bpool.material.opacity = .4 * bulbFl;
+    let x = -.05, pose, face;
+    const stand = { lean: 4, legs: [[4, 0], [-4, 0]] };
+    if (t < 25.75) {
+      const k = ramp(t, 24.8, 25.75); x = lerp(-1.4, -.05, smoother(k));
+      pose = { ...walk(t * 2.6, k < 1 ? 1.15 : 0), lean: 12 }; face = { look: .5, expr: 'tired', blink: 0 };
+    } else if (t < 27.25) {
+      // bend over the sink, cup water, splash it on the face ("çarpıyor" 26.43)
+      const bend = smoother(ramp(t, 25.75, 26.0)), up = smoother(ramp(t, 26.2, 26.43)) * (1 - smoother(ramp(t, 26.75, 27.0)));
+      const base = { ...stand, lean: 4 + 22 * bend - 10 * up }, J = joints(base), M = mouthOf(J, .5);
+      const basin = [(.42 - x) / hu, .95 / hu];
+      const tgt = [lerp(basin[0], M[0] + .05, up), lerp(basin[1], M[1] + .08, up)];
+      pose = { ...base, arms: [armTo(base, tgt), armTo(base, [tgt[0] - .12, tgt[1] - .04])] };
+      face = { look: .45, expr: up > .5 ? 'happy' : t > 26.9 ? 'surprised' : 'tired', blink: 0 };
+    } else if (t < 28.85) {
+      // the slap: the hand winds out (28.0 - 28.3) and hits the cheek at 28.35; the head jerks
+      const wind = smoother(ramp(t, 27.95, 28.25)), hit = smoother(ramp(t, 28.25, 28.35)), after = ramp(t, 28.35, 28.8);
+      const base = { ...stand, lean: 2 - 6 * pulse(t, 28.4, .1) }, J = joints(base), cheek = [J.head[0] + .3, J.head[1] - .12];
+      const out = [J.sh[0] + .75, J.sh[1] + .2];
+      const tgt = hit > 0 ? [lerp(out[0], cheek[0], hit), lerp(out[1], cheek[1], hit)] : [lerp(J.sh[0] + .5, out[0], wind), lerp(J.sh[1] - .6, out[1], wind)];
+      if (after > .5) { tgt[0] = lerp(cheek[0], J.sh[0] + .5, smoother((after - .5) * 2)); tgt[1] = lerp(cheek[1], J.sh[1] - .6, smoother((after - .5) * 2)); }
+      pose = { ...base, arms: [armTo(base, tgt), [-8, -4]] };
+      face = { look: lerp(.5, -.2, pulse(t, 28.42, .12)), expr: t > 28.33 && t < 28.6 ? 'surprised' : t > 28.6 ? 'smug' : 'tired', blink: 0 };
+    } else {
+      // "Uyumak yok!": fists up
+      const k = smoother(ramp(t, 28.9, 29.1)), talk = t > 29.07 && t < 30.1 && Math.sin(t * 30) > -.3;
+      pose = { ...stand, lean: -2, arms: [[lerp(8, 48, k), lerp(4, 112, k)], [lerp(-8, 38, k), lerp(-4, 118, k)]] };
+      face = { look: .4, expr: talk ? 'o' : 'smug', blink: 0 };
+    }
+    W.meB.at(x, 0, -.62).set(pose, face);
+    W.refl.at(x + .02, 0, -1.78).set(pose, face);                // the mirror on the back wall shows him from behind the glass
+    // drops of water flying off his face after the splash
+    const dt = t - 26.43; W.drops.visible = dt > 0 && dt < .9;
+    if (W.drops.visible) { const J = joints(W.meB.pose), P2 = W.drops.userData.paint, R = rng(4);
+      W.drops.position.set(100 + x + J.head[0] * hu, J.head[1] * hu, -.58);
+      O.drops(P2.g, P2.w, P2.h, Array.from({ length: 16 }, () => { const a = R() * 6.28, v = .15 + R() * .3; return [.5 + Math.cos(a) * v * dt * 1.4, .5 - Math.sin(a) * v * dt * 1.4 + 1.6 * dt * dt * .5, .008 + R() * .01]; })); P2.tex.needsUpdate = true; }
+    const J = joints(W.meB.pose), hd = new THREE.Vector3(100 + x + J.head[0] * hu, J.head[1] * hu, -.62);
+    const L = { banyo: [hd, 10, 2], su: [hd, 14, .6], ayna: [hd, 14, .9], aynayakin: [hd, 16, .5] };
+    [subj, coc, range] = L[name];
+    Object.assign(look, { sat: .82, tint: [.97, 1.0, 1.06], vignette: .58 });
+  }
+
+  // focus: the distance to the subject along the view, every frame (it follows the hero when the camera moves)
+  const fwd = cam.getWorldDirection(new THREE.Vector3());
+  const d = Math.max(.3, subj.clone().sub(cam.position).dot(fwd));
+  look.focus = d; look.coc = coc; look.range = range * Math.max(.4, d / 1.5); look.nearK = look.nearK ?? 2;
+  if (name === 'bulanik') { look.focus = d * .55; look.coc = 13; }                 // the screen itself is out of focus
+  if (name === 'mikro') { look.vignette = .62 + .12 * smoother(ramp(t, 33, 35.5)) * (1 - ramp(t, 36.2, 36.3)); }
+  if (name === 'baslik') look.bloom = .9;
   return look;
 }
-const clockMins = t => 3 * 60 + 47 + 153 * smoother(ramp(t, 7.4, 15.8)) + (t > 15.8 ? (t - 15.8) * .4 : 0);
 
-// ------------------------------------------------------------------ dynamic cards
-const POPS = [8.7, 9.25, 9.8];
-function drawStack(t) {
-  const P2 = W.stack.userData.paint, g = P2.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, P2.w, P2.h);
-  const n = POPS.filter(x => t > x).length + (t > 15.8 ? 4 : 0);
-  const R = rng(3); let y = P2.h;
-  for (let i = 0; i < n; i++) { const bh = P2.h * (.095 + R() * .03), bw = P2.w * (.52 + R() * .16), x = (P2.w - bw) / 2 + (R() - .5) * P2.w * .08; y -= bh;
-    const tp = POPS[i] ?? -9, drop = i < 3 ? (1 - smoother(ramp(t, tp, tp + .14))) * P2.h * .35 : 0;
-    g.save(); g.translate(x, y - drop); Rm.book(g, bw, bh, Rm.BOOKC[(i * 3 + 1) % Rm.BOOKC.length], i + 1); g.restore(); }
-  P2.tex.needsUpdate = true;
-}
-// the laptop's screen: a language app showing one kana card at a time. Lit all night, asleep by day.
-function drawLaptop(t, name, day) {
-  const P2 = W.laptop.userData.paint, g = P2.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, P2.w, P2.h);
-  const on = day < .5, study = name === 'japonca', since = Math.max(0, t - 13.25);
-  const i = study ? Math.floor(since / .4) % W.kana.length : 0;
-  Rm.laptopScreen(g, P2.w, P2.h, { on, kana: W.kana[i], romaji: ROMAJI[i], prog: (i + 1) / 13, count: `${i + 1} / 13`, pop: study ? Math.exp(-(since % .4) / .07) : 0 });
-  P2.tex.needsUpdate = true;
-  W.laptop.material.color.setScalar(on ? .68 : .62); W.laptopGlow.material.opacity = on ? .2 : 0;
-}
-function drawNotes(t, on) {
-  const P2 = W.notes.userData.paint, g = P2.g, w = P2.w, h = P2.h; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-  if (on) for (const [t0, x] of [[10.5, .3], [11.3, .5], [11.9, .4], [12.5, .62]]) {
-    const a = t - t0; if (a < 0 || a > 1.6) continue;
-    g.globalAlpha = Math.min(1, a * 5) * (1 - a / 1.6); g.fillStyle = '#fff3dc'; g.font = `700 ${h * .2}px 'Segoe UI Symbol'`;
-    g.fillText(a > .8 ? '♫' : '♪', w * (x + a * .1), h * (.85 - a * .45));
-  }
-  g.globalAlpha = 1; P2.tex.needsUpdate = true;
-}
-// 80 figures, one per year of an 80-year life; 27 go to sleep; then all wake for "Senin için? Sıfır."
-function drawGrid(t) {
-  const P2 = W.grid.userData.paint, g = P2.g, w = P2.w, h = P2.h; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-  const cols = 16, rows = 5, cw = w / (cols + 1), ch = h * .135, x0 = cw, y0 = h * .1;
-  const R = rng(14), sleepers = new Set(); while (sleepers.size < 27) sleepers.add(Math.floor(R() * 80));
-  const wake = ramp(t, 27.9, 28.5), sleepK = ramp(t, 24.3, 26.6);
-  for (let i = 0; i < 80; i++) {
-    const r = Math.floor(i / cols), c = i % cols, x = x0 + c * cw, y = y0 + r * ch * 1.18;
-    const app = smoother(ramp(t, 22.7 + i * .012, 23.0 + i * .012)); if (app <= 0) continue;
-    const order = [...sleepers].indexOf(i), sl = sleepers.has(i) ? clamp01(sleepK * 27 - order) * (1 - wake) : 0;
-    g.save(); g.translate(x, y + ch * .5 + (1 - app) * ch * .4); g.globalAlpha = app;
-    const s = ch * .9;
-    if (sl > .5) {   // lying, blue, with a z
-      g.fillStyle = '#5a6fb0'; g.beginPath(); g.arc(-s * .35, s * .32, s * .14, 0, 7); g.fill(); g.fillRect(-s * .22, s * .28, s * .6, s * .08);
-      g.fillStyle = '#9fb3ff'; g.font = `900 ${s * .3}px 'Segoe UI Black'`; g.fillText('z', s * .1, s * .05 - Math.sin(t * 3 + i) * s * .05);
-    } else {
-      const pop = Math.exp(-Math.pow((t - 28.2 - (i % 7) * .03) / .12, 2)) * (sleepers.has(i) ? 1 : 0);
-      g.translate(0, -pop * s * .25);
-      g.fillStyle = '#d6d1c7'; g.beginPath(); g.arc(0, -s * .32, s * .15, 0, 7); g.fill();
-      g.strokeStyle = '#d6d1c7'; g.lineWidth = s * .07; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -s * .2); g.lineTo(0, s * .12); g.moveTo(-s * .14, s * .42); g.lineTo(0, s * .12); g.lineTo(s * .14, s * .42); g.moveTo(-s * .16, -s * .02); g.lineTo(0, -s * .12); g.lineTo(s * .16, -s * .02); g.stroke();
-    }
-    g.restore();
-  }
-  // axis
-  g.globalAlpha = ramp(t, 22.6, 23.2); g.fillStyle = '#e9d9b0'; g.fillRect(x0 - cw * .5, h * .9, cw * cols, h * .006);
-  g.font = `700 ${h * .04}px Bahnschrift`; g.textAlign = 'center';
-  for (const [k, lab] of [[0, '0'], [8, '40'], [16, '80 YIL']]) g.fillText(lab, x0 - cw * .5 + k * cw, h * .96);
-  g.globalAlpha = 1; P2.tex.needsUpdate = true;
-}
-function drawLines(t) {
-  const P2 = W.lines.userData.paint, g = P2.g, w = P2.w, h = P2.h; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-  const R = rng(6); g.strokeStyle = 'rgba(170,185,230,.35)'; g.lineWidth = 2;
-  for (let i = 0; i < 46; i++) { const y = R() * h, sp = 40 + R() * 90, L = 60 + R() * 70, x = ((R() * w + t * sp) % (w + L)) - L; g.beginPath(); g.moveTo(x, y); g.lineTo(x + L, y); g.stroke(); }
-  P2.tex.needsUpdate = true;
-}
-
-// ------------------------------------------------------------------ 2D overlay: HUD clock, numbers, title
-const glowText = (g, txt, x, y, size, col = '#ffb45a', blur = 26, weight = 900, font = "'Segoe UI Black'", a = 1) => {
-  g.save(); g.globalAlpha = a; g.font = `${weight} ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.lineJoin = 'round'; g.lineWidth = size * .07; g.strokeStyle = col;
-  g.strokeText(txt, x, y); g.fillText(txt, x, y); g.shadowBlur = 0; g.fillStyle = mix(col, '#ffffff', .3); g.fillText(txt, x, y); g.restore();
+// ------------------------------------------------------------------ 2D overlay (1080 x 1920): the hour counter, the pile, captions, title
+const FONT = "'Inter Display'";
+const glowText = (g, txt, x, y, size, col = '#ffb45a', blur = 26, weight = 900, align = 'center', a = 1, stroke = 0) => {
+  g.save(); g.globalAlpha = a; g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'alphabetic';
+  if (stroke) { g.lineJoin = 'round'; g.lineWidth = stroke; g.strokeStyle = 'rgba(8,6,14,.85)'; g.strokeText(txt, x, y); }
+  g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = col; g.fillText(txt, x, y); g.shadowBlur = 0; g.fillStyle = mix(col, '#ffffff', .3); g.fillText(txt, x, y); g.restore();
 };
+function cupIcon(g, x, y, s, col) { g.fillStyle = col; g.strokeStyle = col; g.lineWidth = s * .12; g.beginPath(); g.roundRect(x, y, s * .7, s * .8, [2, 2, s * .18, s * .18]); g.fill(); g.beginPath(); g.arc(x + s * .74, y + s * .38, s * .18, -1.4, 1.4); g.stroke(); }
+function canIcon(g, x, y, s, col) { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, s * .5, s * .9, s * .08); g.fill(); g.fillStyle = 'rgba(10,8,16,.8)'; g.beginPath(); g.moveTo(x + s * .3, y + s * .2); g.lineTo(x + s * .14, y + s * .5); g.lineTo(x + s * .26, y + s * .5); g.lineTo(x + s * .2, y + s * .75); g.lineTo(x + s * .38, y + s * .42); g.lineTo(x + s * .26, y + s * .42); g.closePath(); g.fill(); }
+
 export function overlay(g, t, ctx, look) {
-  const s = shotAt(t), name = SH[s][1];
-  // HUD clock (top right) from the first shot to the dawn
-  if (t < 20.0 && name !== 'saat') {
-    const mins = clockMins(t);
-    const a = ramp(t, .4, .9);
-    const hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(Math.floor(mins % 60)).padStart(2, '0');
-    const dy = (BARS.tight - BARS.rest) * (look?.tight ?? 0);       // the clock rides down with the bar
-    g.save(); g.globalAlpha = a; g.translate(1700, 150 + dy);
-    const kT = look?.tight ?? 0, hudC = tightColor('#f2c27e', kT), hudT = tightColor('#ffb45a', kT);                 // the HUD takes the cold grade too
-    g.strokeStyle = hudC; g.lineWidth = 5; g.fillStyle = 'rgba(16,12,30,.75)'; g.beginPath(); g.arc(0, 0, 52, 0, 7); g.fill(); g.stroke();
-    for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; g.beginPath(); g.moveTo(Math.sin(an) * 40, -Math.cos(an) * 40); g.lineTo(Math.sin(an) * 47, -Math.cos(an) * 47); g.stroke(); }
-    const ha = ((mins / 60) % 12) / 12 * Math.PI * 2, ma = (mins % 60) / 60 * Math.PI * 2;
-    g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(ha) * 24, -Math.cos(ha) * 24); g.stroke();
-    g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(ma) * 36, -Math.cos(ma) * 36); g.stroke();
+  const kT = look?.tight ?? 0, dy = (BARS.tight - BARS.rest) * kT, C = c => tightColor(c, kT);
+  const fadeAll = 1 - (look?.fade ?? 0);
+  // ---- the hour counter, top right; it rolls to the next hour count on each section cut
+  const a = ramp(t, .7, 1.2) * fadeAll;
+  if (a > 0) {
+    const sec = secAt(t + ROLL / 2), t0 = SEC[sec][0] - ROLL / 2, from = sec ? SEC[sec - 1][1] : 0, to = SEC[sec][1];
+    const k = sec ? smoother(ramp(t, t0, t0 + ROLL)) : 1, v = Math.round(lerp(from, to, k)), rolling = k > 0 && k < 1;
+    const x = 1012, y = 62 + 205 + dy, jit = rolling ? Math.sin(t * 90) * 10 : 0;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = 'rgba(12,9,22,.42)'; g.beginPath(); g.roundRect(x - 305, y - 170, 335, 320, 26); g.fill();
+    if (rolling) { glowText(g, String(v), x + jit - 8, y, 168, C('#ff5a7a'), 0, 900, 'right', .5); glowText(g, String(v), x - jit + 8, y, 168, C('#5ad0ff'), 0, 900, 'right', .5); }
+    glowText(g, String(v), x + jit * .3, y, 168, C('#ffb04f'), 34, 900, 'right');
+    glowText(g, 'SAAT UYANIK', x, y + 50, 34, C('#f6e7cf'), 10, 800, 'right');
+    // the pile: mugs and cans so far
+    const nc = cupsAt(t), nk = cansAt(t), iy = y + 78, col = C('#f6e7cf');
+    cupIcon(g, x - 282, iy, 52, col); glowText(g, `×${nc}`, x - 150, iy + 44, 48, col, 8, 900, 'right');
+    canIcon(g, x - 120, iy - 4, 58, col); glowText(g, `×${nk}`, x, iy + 44, 48, col, 8, 900, 'right');
     g.restore();
-    glowText(g, `${hh}:${mm}`, 1700, 262 + dy, 58, hudT, 22, 900, "'Segoe UI Black'", a);
   }
-  // number card captions
-  if (name === 'kart' || name === 'kart2') {
-    const a1 = ramp(t, 22.8, 23.3) * (1 - ramp(t, 27.5, 27.8));
-    if (a1 > 0) glowText(g, '80 YILLIK ÖMÜR', 960, 190, 50, '#e9d9b0', 14, 900, "'Segoe UI Black'", a1);
-    const k = ramp(t, 24.3, 26.6), wake = ramp(t, 27.9, 28.7);
-    const n = Math.round(27 * k * (1 - wake));
-    if (k > 0) glowText(g, `${n} YIL UYKU`, 960, 945, 70, wake > .5 ? '#ffb45a' : '#9fb3ff', 30, 900, "'Segoe UI Black'", Math.min(1, k * 3));
-    const z = ramp(t, 29.25, 29.45);
-    if (z > 0) { const sc = 1 + .25 * (1 - z); g.save(); g.translate(960, 600); g.scale(sc, sc); g.fillStyle = 'rgba(7,10,24,.6)'; g.fillRect(-500, -260, 1000, 380); glowText(g, 'SIFIR', 0, 70, 230, '#ffb45a', 50, 900, "'Segoe UI Black'", z); g.restore(); }
+  // ---- the title card (over the dark room, on "neler gelir?")
+  const ta = smoother(ramp(t, 3.75, 4.3)) * (1 - ramp(t, 5.55, 5.8));
+  if (ta > 0) {
+    const sp = 1 - smoother(ramp(t, 3.75, 4.9)), y0 = 520;
+    g.save(); g.globalAlpha = ta;
+    g.letterSpacing = `${6 + sp * 16}px`; glowText(g, '50 SAAT UYKUSUZ', 540, y0, 54, '#f6e7cf', 16, 900, 'center', 1, 0);
+    g.letterSpacing = `${2 + sp * 12}px`; glowText(g, 'UYKUYLA', 540, y0 + 170, 156, '#ffb04f', 40, 900);
+    glowText(g, 'SAVAŞ', 540, y0 + 330, 156, '#ffb04f', 40, 900);
+    g.globalAlpha = ta * .8; g.fillStyle = '#f6e7cf'; g.fillRect(540 - 260 * ta, y0 + 372, 520 * ta, 4);
+    g.letterSpacing = '8px'; g.font = `800 28px 'Inter'`; g.textAlign = 'center'; g.fillText('BİR ÇÖP ADAM HİKÂYESİ', 540, y0 + 420);
+    g.restore();
   }
-  // the title over the dawn street
-  if (name === 'baslik') {
-    const a = smoother(ramp(t, 31.0, 31.8)) * (1 - ramp(t, 35.1, 35.5));
-    if (a > 0) {
-      const sp = 1 - smoother(ramp(t, 31.0, 32.2));
-      g.save(); g.globalAlpha = a; g.letterSpacing = `${6 + sp * 18}px`;
-      glowText(g, 'YA HİÇ UYUMAN', 960, 205, 64, '#f6e7cf', 16);
-      g.letterSpacing = `${4 + sp * 14}px`;
-      glowText(g, 'GEREKMESEYDİ?', 960, 325, 118, '#ffb04f', 36);
-      g.globalAlpha = a * .8; g.fillStyle = '#f6e7cf'; g.fillRect(960 - 330 * a, 362, 660 * a, 3);
-      g.letterSpacing = '8px'; g.font = "700 30px Bahnschrift"; g.textAlign = 'center'; g.fillText('BİR ÇÖP ADAM HİKÂYESİ', 960, 410);
-      g.restore();
-    }
+  // ---- captions: the line being spoken, word by word; the word being said lights up
+  const L = VO.find(L => t >= L.start - .05 && t < L.start + L.dur + .2);
+  if (L && fadeAll > .02) {
+    const words = L.text.split(' '), size = 68, maxW = 960, yb = 1380;
+    g.save(); g.font = `900 ${size}px ${FONT}`; g.textBaseline = 'alphabetic';
+    const rows = [[]]; let w = 0; const sp = g.measureText(' ').width;
+    words.forEach((wd, i) => { const ww = g.measureText(wd).width; if (w + ww > maxW && rows[rows.length - 1].length) { rows.push([]); w = 0; } rows[rows.length - 1].push(i); w += ww + sp; });
+    const cur = L.words.reduce((k, wt, i) => t >= wt - .03 ? i : k, -1);
+    const say = L.kim === 'oyuncu';
+    rows.forEach((row, r) => {
+      const rw = row.reduce((s2, i) => s2 + g.measureText(words[i]).width, 0) + sp * (row.length - 1);
+      let x = 540 - rw / 2; const y = yb - (rows.length - 1 - r) * (size * 1.12) + dy * .5;
+      for (const i of row) {
+        const wd = words[i], ww = g.measureText(wd).width, on = i === cur, seen = i <= cur;
+        const pop = on ? 1 + .08 * Math.exp(-(t - L.words[i]) / .12) : 1;
+        g.save(); g.translate(x + ww / 2, y); g.scale(pop, pop); g.globalAlpha = (seen ? 1 : .55) * fadeAll;
+        g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = 'rgba(6,4,12,.92)'; g.textAlign = 'center'; g.strokeText(wd, 0, 0);
+        g.fillStyle = C(on ? '#ffb04f' : say ? '#ffe0b0' : '#ffffff'); if (on) { g.shadowColor = C('#ff9a3c'); g.shadowBlur = 18; }
+        g.fillText(wd, 0, 0); g.restore();
+        x += ww + sp;
+      }
+    });
+    g.restore();
   }
 }
