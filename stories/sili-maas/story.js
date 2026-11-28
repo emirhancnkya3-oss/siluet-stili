@@ -228,7 +228,7 @@ export async function setup(ctx) {
     { t: 27.5, move: 'cut', pos: P(5, -1.5, 1.0, 3.2), look: P(5, .3, 2.0, -3.5), fov: 54, push: 0, drift: [.08, 0, 0] },
     { t: 31.1, move: 'cut', pos: P(5, .3, 1.62, .1), look: P(5, .95, 1.48, -1.6), fov: 32, push: 1.4 },
     { t: 34.3, move: 'cut', pos: P(5, .1, 1.4, 2.8), look: P(5, -.7, 1.25, -2), fov: 40, push: 1.2 },
-    { t: 37.2, move: 'cut', pos: P(6, 0, 1.215, .36), look: P(6, 0, 1.215, 0), fov: 46, push: 1.4 },
+    { t: 37.2, move: 'cut', pos: P(6, 0, 1.29, .4), look: P(6, 0, 1.29, 0), fov: 52, push: 1.0 },
     { t: 41.0, move: 'cut', pos: P(7, 0, .6, .42), look: P(7, 0, 0, -.04), fov: 40, push: 1.6 },
     { t: 44.6, move: 'cut', pos: null, look: null, fov: 40, push: 0 },
     { t: 46.7, move: 'cut', pos: P(9, 0, 1.4, 11), look: P(9, 0, 8.8, -12), fov: 58, push: 1.0 },
@@ -429,8 +429,9 @@ export function overlay(g, t, ctx, look) {
   }
   if (name === 'kule') {
     const k = pop(t, 8.48);
-    if (k > 0) { g.save(); g.translate(540, 600); g.scale(k, k); glowText(g, '330x', 0, 0, 260, '#ffb45a', 44); g.restore();
-      glowText(g, 'MAAŞIN', 540, 680, 50, '#e9d9b0', 10, 800, ramp(t, 8.6, 8.9), 8); }
+    if (k > 0) { const a2 = ramp(t, 8.6, 8.9); g.save(); g.globalAlpha = .55 * a2; g.fillStyle = '#070a18'; g.beginPath(); g.roundRect(390, 360, 300, 76, 38); g.fill(); g.restore();
+      glowText(g, 'MAAŞIN', 540, 418, 50, '#f6e7cf', 10, 800, a2, 8);
+      g.save(); g.translate(540, 640); g.scale(k, k); glowText(g, '330x', 0, 0, 260, '#ffb45a', 44); g.restore(); }
   }
   if (name === 'sehir') {
     const a = smoother(ramp(t, 11.75, 12.4)) * (1 - ramp(t, 13.6, 13.9)), sp = 1 - smoother(ramp(t, 11.75, 12.8));
@@ -439,7 +440,7 @@ export function overlay(g, t, ctx, look) {
   }
   if (name === 'sessiz') {
     const day = t < 38.3 ? 1 : t < 39.4 ? 2 : 3, k = pop(t, [37.3, 38.3, 39.4][day - 1], .2);
-    if (k > 0) { g.save(); g.translate(540, 300); g.scale(k, k); glowText(g, `${day} GÜN`, 0, 0, 150, '#ffb45a', 34); g.restore(); }
+    if (k > 0) { g.save(); g.translate(540, 250); g.scale(k, k); glowText(g, `${day} GÜN`, 0, 0, 130, '#ffb45a', 30); g.restore(); }
   }
   if (name === 'dava') {
     stamp(g, 'DAVA', 540, 520, 120, t, 47.0);
