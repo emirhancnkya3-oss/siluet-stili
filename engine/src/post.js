@@ -134,11 +134,11 @@ export class Post {
       grain: { value: .018 }, seed: { value: 0 }, tight: { value: 0 }, fade: { value: 0 },
     });
   }
-  // look: { focus, coc (px at 1080 high), range, nearK, bloom, bloomAt, sat, contrast, lift, gain, tint, vignette, vigSize,
+  // look: { focus, coc (px at 1080 on the short side), range, nearK, bloom, bloomAt, sat, contrast, lift, gain, tint, vignette, vigSize,
   //         flash, grain, fade, bg (clear colour),
   //         tight (0..1: the bars close and the grade turns cold, see bars.js), tightGrade (the grade alone, default = tight) }
   render(scene, cam, look = {}, t = 0) {
-    const r = this.r, sy = this.H / 1080;
+    const r = this.r, sy = Math.min(this.W, this.H) / 1080;      // blur sizes are px at 1080 on the short side (16:9 and 9:16 alike)
     // 1. colour
     r.setClearColor(new THREE.Color(look.bg ?? '#000000'), 1);
     r.setRenderTarget(this.rtCol); r.clear(); r.render(scene, cam);
