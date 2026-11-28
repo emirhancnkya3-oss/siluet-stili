@@ -1,0 +1,222 @@
+[
+ {
+  "id": "N01",
+  "kim": "anlatici",
+  "text": "Bir sabah uyandığını düşün.",
+  "kayit": [
+   0.0,
+   1.76
+  ],
+  "film": 0.0
+ },
+ {
+  "id": "N02",
+  "kim": "anlatici",
+  "text": "Hesabında tam yüz altmış beş milyon peso var.",
+  "kayit": [
+   1.76,
+   5.26
+  ],
+  "film": 1.76
+ },
+ {
+  "id": "N03",
+  "kim": "anlatici",
+  "text": "Normal maaşın beş yüz bin peso.",
+  "kayit": [
+   5.26,
+   7.46
+  ],
+  "film": 5.26
+ },
+ {
+  "id": "N04",
+  "kim": "anlatici",
+  "text": "Yani tam üç yüz otuz katı.",
+  "kayit": [
+   7.46,
+   9.91
+  ],
+  "film": 7.46
+ },
+ {
+  "id": "N05",
+  "kim": "anlatici",
+  "text": "Bu bir hayal değil. Yıl iki bin yirmi iki, Şili.",
+  "kayit": [
+   9.91,
+   13.65
+  ],
+  "film": 9.91
+ },
+ {
+  "id": "N06",
+  "kim": "anlatici",
+  "text": "Bir gıda şirketinde çalışan sevkiyat asistanının başına gerçekten geldi.",
+  "kayit": [
+   13.65,
+   18.3
+  ],
+  "film": 13.65
+ },
+ {
+  "id": "N07",
+  "kim": "anlatici",
+  "text": "İnsan kaynaklarının bir hatası, ona yirmi yedi buçuk yıllık maaşını tek seferde yatırmıştı.",
+  "kayit": [
+   18.3,
+   24.2
+  ],
+  "film": 18.3
+ },
+ {
+  "id": "N08",
+  "kim": "anlatici",
+  "text": "Adam önce dürüst davranıp müdürüne haber veriyor.",
+  "kayit": [
+   24.2,
+   27.42
+  ],
+  "film": 24.2
+ },
+ {
+  "id": "N09",
+  "kim": "anlatici",
+  "text": "Şirket, yarın bankaya gidip parayı iade etmesini istiyor.",
+  "kayit": [
+   27.42,
+   31.2
+  ],
+  "film": 27.42
+ },
+ {
+  "id": "K01",
+  "kim": "kahraman",
+  "text": "Tamam, yarın ilk iş bankaya giderim.",
+  "kayit": [
+   0,
+   2.93
+  ],
+  "film": 31.25
+ },
+ {
+  "id": "N10",
+  "kim": "anlatici",
+  "text": "Ertesi gün…",
+  "kayit": [
+   31.2,
+   32.52
+  ],
+  "film": 34.2
+ },
+ {
+  "id": "N11",
+  "kim": "anlatici",
+  "text": "telefonlar susuyor. Üç gün boyunca aramalar, mesajlar…",
+  "kayit": [
+   32.52,
+   36.98
+  ],
+  "film": 35.52
+ },
+ {
+  "id": "N12",
+  "kim": "anlatici",
+  "text": "cevap yok.",
+  "kayit": [
+   36.98,
+   37.98
+  ],
+  "film": 39.98
+ },
+ {
+  "id": "N13",
+  "kim": "anlatici",
+  "text": "Sonra avukatından bir mektup geliyor:",
+  "kayit": [
+   37.98,
+   40.49
+  ],
+  "film": 40.98
+ },
+ {
+  "id": "N14",
+  "kim": "anlatici",
+  "text": "istifa ediyorum.",
+  "kayit": [
+   40.49,
+   41.78
+  ],
+  "film": 43.49
+ },
+ {
+  "id": "N15",
+  "kim": "anlatici",
+  "text": "Ve ortadan kayboluyor.",
+  "kayit": [
+   41.78,
+   43.45
+  ],
+  "film": 44.78
+ },
+ {
+  "id": "N16",
+  "kim": "anlatici",
+  "text": "Şirket dava açıyor. Dava tam üç yıl sürüyor.",
+  "kayit": [
+   43.45,
+   47.36
+  ],
+  "film": 46.45
+ },
+ {
+  "id": "N17",
+  "kim": "anlatici",
+  "text": "İki bin yirmi beşte karar çıkıyor:",
+  "kayit": [
+   47.36,
+   49.57
+  ],
+  "film": 50.36
+ },
+ {
+  "id": "N18",
+  "kim": "anlatici",
+  "text": "beraat. Mahkemeye göre suç yoktu. Parayı şirket kendi hatasıyla yatırmıştı.",
+  "kayit": [
+   49.57,
+   55.03
+  ],
+  "film": 52.57
+ },
+ {
+  "id": "N19",
+  "kim": "anlatici",
+  "text": "Şirket itiraz ediyor…",
+  "kayit": [
+   55.03,
+   56.75
+  ],
+  "film": 58.03
+ },
+ {
+  "id": "N20",
+  "kim": "anlatici",
+  "text": "ve yine kaybediyor.",
+  "kayit": [
+   56.75,
+   58.54
+  ],
+  "film": 59.75
+ },
+ {
+  "id": "N21",
+  "kim": "anlatici",
+  "text": "Bir tuşluk hata… bir çalışanı yirmi yedi buçuk yıl erken emekli etti.",
+  "kayit": [
+   58.54,
+   63.87
+  ],
+  "film": 61.54
+ }
+]
