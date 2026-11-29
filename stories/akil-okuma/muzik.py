@@ -37,6 +37,7 @@ chord(45.9, ['A2', 'E3', 'B3', 'E4'], 6.0, .06, 1400)
 for i, n in enumerate(['E5', 'D5', 'B4', 'A4', 'G4', 'A4', 'B4', None, 'E5']):
     if n: put(mus, 42.5 + i * B * .9, piano(hz(n), 2.0, .45))
 mus = reverb(mus, 2.4, .3)
+mus *= .56                                                         # -5 dB: the music sat too high under the voice (v1)
 # the freeze on "Bekle.": the music stops dead for a moment
 tt = np.arange(N) / SR
 def dip(a, b, depth, fade=.05):
