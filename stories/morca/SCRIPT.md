@@ -95,7 +95,7 @@ Toplam 4,9 saniye, sürenin %8'i (referansta %0–22).
 | 39,7–43,0 | B | dokuzuncu gün | Yıldızlı gece, mağara ağzı, bekleyen ekipler ve projektörler. "9. GÜN · 00:37" |
 | 43,0–45,7 | B | gökyüzü | Sedye mağara ağzından çıkıyor. Kamera yukarı, yıldızlara dönüyor. Sayaç 0 |
 | 45,7–48,0 | B | çıkış | Ekipler sedyeyi çadırlara doğru taşıyor, el sallayanlar |
-| 48,0–50,7 | B | söz | Sedyedeki mağaracının yakın planı, gülümseme: "Tekrar yerin üstünde olmak harika." |
+| 48,0–50,7 | B | söz | Mağaracı sedyenin üstünde bacakları uzanmış oturuyor, gülümsüyor; yanında bir kurtarıcı: "Tekrar yerin üstünde olmak harika." |
 | 50,7–53,9 | B | plan | Gece, sessiz mağara ağzı; çadır ışıkları sönüyor |
 | 53,9–55,8 | B | devam | Mağaracı silüeti ayakta, mağara ağzının önünde, kafa lambası yanıyor (temsilî: "ilk planı") |
 | 55,8–59,6 | B | final | Omzunun üstünden mağara ağzına geri bakıyor, kafa lambası karanlığı aydınlatıyor. Kamera yavaşça çekiliyor, kararma |
