@@ -1,0 +1,18 @@
+[
+ {"id": "L01", "kim": "anlatici", "text": "Düşün ki yerin bin metre altındasın…", "start": 0.5, "dur": 2.84, "words": [0.5, 0.88, 1.46, 1.8, 2.1, 2.4]},
+ {"id": "L02", "kim": "anlatici", "text": "ve midende kanama başladı.", "start": 3.76, "dur": 1.96, "words": [3.79, 3.99, 4.67, 5.11]},
+ {"id": "L03", "kim": "anlatici", "text": "Yıl iki bin yirmi üç. Mersin, Anamur.", "start": 6.39, "dur": 2.97, "words": [6.42, 6.72, 7.039, 7.359, 7.678, 8.14, 8.88]},
+ {"id": "L04", "kim": "anlatici", "text": "Türkiye'nin en derin mağaralarından biri: Morca.", "start": 9.68, "dur": 3.28, "words": [9.72, 10.26, 10.62, 10.94, 11.66, 12.32]},
+ {"id": "L05", "kim": "anlatici", "text": "Amerikalı mağaracı Mark Dickey, mağarayı haritalamak için orada.", "start": 13.28, "dur": 3.48, "words": [13.31, 13.73, 14.21, 14.53, 14.97, 15.51, 16.11, 16.31]},
+ {"id": "L06", "kim": "anlatici", "text": "Ama bir anda yere yığılıyor.", "start": 17.18, "dur": 1.67, "words": [17.21, 17.35, 17.63, 17.83, 18.13]},
+ {"id": "L07", "kim": "anlatici", "text": "Yukarı tırmanacak gücü yok.", "start": 19.37, "dur": 1.55, "words": [19.42, 19.68, 20.2, 20.56]},
+ {"id": "L08", "kim": "anlatici", "text": "Yukarıda alarm çalıyor.", "start": 21.24, "dur": 1.4, "words": [21.27, 21.69, 21.99]},
+ {"id": "L09", "kim": "anlatici", "text": "Türkiye'den ve Avrupa'nın dört bir yanından kurtarıcılar Anamur'a koşuyor. Doktorlar mağaraya iniyor. Yerin yüzlerce metre altında ona kan veriyorlar.", "start": 23.06, "dur": 9.02, "words": [23.09, 23.68, 23.8, 24.4, 24.74, 24.9, 25.34, 26.04, 26.58, 27.08, 27.9, 28.38, 29.1, 29.4, 30.02, 30.22, 30.78, 31.04, 31.34]},
+ {"id": "L10", "kim": "anlatici", "text": "Kurtarıcılar dar geçitleri genişletiyor, iplerle makara sistemleri kuruyor. Sedyeyi metre metre yukarı çekiyorlar.", "start": 32.4, "dur": 7.11, "words": [32.43, 33.01, 33.31, 33.87, 34.79, 35.31, 35.67, 36.31, 37.03, 37.51, 37.89, 38.31, 38.71]},
+ {"id": "L11", "kim": "anlatici", "text": "Dokuz gün sonra, gece yarısını otuz yedi geçe… Mark yeniden gökyüzünü görüyor.", "start": 39.83, "dur": 5.49, "words": [39.92, 40.22, 40.42, 40.86, 41.34, 41.88, 42.078, 42.32, 43.0, 43.48, 44.12, 44.76]},
+ {"id": "L12", "kim": "anlatici", "text": "Çıkınca ilk sözü şu oluyor:", "start": 45.74, "dur": 1.84, "words": [45.77, 46.19, 46.49, 46.87, 47.05]},
+ {"id": "L13", "kim": "anlatici", "text": "\"Tekrar yerin üstünde olmak harika.\"", "start": 48.0, "dur": 2.28, "words": [48.06, 48.3, 48.78, 49.14, 49.44]},
+ {"id": "L14", "kim": "anlatici", "text": "Peki bu kadar şeyden sonra ilk planı ne?", "start": 50.8, "dur": 2.86, "words": [50.83, 51.01, 51.51, 51.71, 52.15, 52.51, 52.95, 53.37]},
+ {"id": "L15", "kim": "anlatici", "text": "Mağaracılığa devam etmek.", "start": 53.98, "dur": 1.51, "words": [54.01, 54.67, 54.87]},
+ {"id": "L16", "kim": "anlatici", "text": "Hatta Morca'ya geri dönmek.", "start": 55.81, "dur": 2.05, "words": [55.84, 56.22, 56.92, 57.14]}
+]
