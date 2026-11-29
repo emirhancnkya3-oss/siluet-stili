@@ -1,0 +1,19 @@
+[
+ {"id": "L01", "kim": "anlatici", "text": "Bir film setinde, kurusıkı olması gereken bir silah…", "start": 0.45, "dur": 3.38, "words": [0.45, 0.65, 0.93, 1.83, 2.31, 2.53, 3.09, 3.29]},
+ {"id": "L02", "kim": "anlatici", "text": "gerçek bir mermi gibi ateş etti.", "start": 4.1, "dur": 2.0, "words": [4.13, 4.45, 4.75, 5.21, 5.31, 5.69]},
+ {"id": "L03", "kim": "anlatici", "text": "Yıl bin dokuz yüz doksan üç.", "start": 6.67, "dur": 1.68, "words": [6.7, 6.95, 7.249, 7.548, 7.846, 8.14]},
+ {"id": "L04", "kim": "anlatici", "text": "Amerika, Kuzey Karolina.", "start": 8.62, "dur": 1.6, "words": [8.65, 9.38, 9.66]},
+ {"id": "L05", "kim": "anlatici", "text": "Yirmi sekiz yaşındaki Brandon Lee, kariyerinin en büyük filmini çekiyor.", "start": 10.54, "dur": 4.07, "words": [10.58, 10.688, 10.82, 11.48, 11.88, 12.6, 13.06, 13.4, 13.58, 14.02]},
+ {"id": "L06", "kim": "anlatici", "text": "Babası, efsane dövüş ustası Bruce Lee.", "start": 14.98, "dur": 2.6, "words": [15.01, 15.68, 16.06, 16.44, 16.82, 17.16]},
+ {"id": "L07", "kim": "anlatici", "text": "Filmin neredeyse tamamı çekilmiş. Birkaç hafta sonra da evlenecek.", "start": 17.9, "dur": 3.69, "words": [17.93, 18.22, 18.76, 19.24, 20.02, 20.34, 20.56, 20.78, 20.96]},
+ {"id": "L08", "kim": "anlatici", "text": "Sahnede bir oyuncu ona silah doğrultuyor.", "start": 22.01, "dur": 2.47, "words": [22.04, 22.49, 22.63, 23.09, 23.35, 23.71]},
+ {"id": "L09", "kim": "anlatici", "text": "İçinde sadece kurusıkı fişek var.", "start": 24.75, "dur": 2.07, "words": [24.78, 25.08, 25.46, 26.2, 26.5]},
+ {"id": "L10", "kim": "anlatici", "text": "Ama kimsenin bilmediği bir şey var.", "start": 27.14, "dur": 1.95, "words": [27.17, 27.31, 27.93, 28.49, 28.57, 28.75]},
+ {"id": "L11", "kim": "anlatici", "text": "Önceki bir çekimden, sahte bir merminin ucu namluda sıkışıp kalmış.", "start": 29.41, "dur": 4.26, "words": [29.44, 29.8, 29.94, 30.46, 31.14, 31.3, 31.74, 32.08, 32.64, 33.08]},
+ {"id": "L12", "kim": "anlatici", "text": "Tetik çekiliyor… ve", "start": 34.04, "dur": 1.07, "words": [34.07, 34.34, 34.78]},
+ {"id": "L13", "kim": "anlatici", "text": "fişek, o parçayı gerçek bir mermi gibi fırlatıyor.", "start": 35.33, "dur": 3.29, "words": [35.43, 35.89, 36.19, 36.71, 37.07, 37.35, 37.73, 37.85]},
+ {"id": "L14", "kim": "anlatici", "text": "Brandon kurtarılamıyor.", "start": 39.79, "dur": 1.33, "words": [39.82, 40.07]},
+ {"id": "L15", "kim": "anlatici", "text": "Film onsuz tamamlanıyor ve ölümünden sonra vizyona giriyor.", "start": 41.69, "dur": 3.51, "words": [41.72, 41.93, 42.43, 43.17, 43.45, 43.95, 44.21, 44.67]},
+ {"id": "L16", "kim": "anlatici", "text": "Tıpkı yirmi yıl önce babasının en ünlü filmi gibi.", "start": 45.57, "dur": 3.16, "words": [45.6, 45.97, 46.23, 46.47, 46.79, 47.49, 47.81, 48.07, 48.39]},
+ {"id": "L17", "kim": "anlatici", "text": "Bugün baba ve oğul, Seattle'da yan yana yatıyor.", "start": 49.3, "dur": 3.12, "words": [49.33, 49.56, 49.96, 50.18, 50.54, 51.3, 51.48, 51.7]}
+]
