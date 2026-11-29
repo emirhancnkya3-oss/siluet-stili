@@ -1,0 +1,21 @@
+[
+ {"id": "L01", "kim": "anlatici", "text": "Bir sabah uyandın ve herkesin aklından geçeni duyabiliyorsun.", "start": 0.35, "dur": 3.84, "words": [0.35, 0.53, 0.89, 1.51, 1.81, 2.49, 2.87, 3.27]},
+ {"id": "L02", "kim": "anlatici", "text": "Kulağa harika geliyor, değil mi?", "start": 4.51, "dur": 1.54, "words": [4.54, 4.85, 5.19, 5.49, 5.75]},
+ {"id": "L03", "kim": "anlatici", "text": "Bekle.", "start": 6.42, "dur": 0.49, "words": [6.51]},
+ {"id": "L04", "kim": "anlatici", "text": "Metroya biniyorsun.", "start": 7.38, "dur": 1.13, "words": [7.41, 7.78]},
+ {"id": "L05", "kim": "anlatici", "text": "Yüz kişinin düşüncesi aynı anda kafanın içinde bağırıyor.", "start": 8.78, "dur": 3.34, "words": [8.83, 9.07, 9.41, 10.13, 10.41, 10.69, 11.09, 11.31]},
+ {"id": "L06", "kim": "anlatici", "text": "Kapatamıyorsun.", "start": 12.39, "dur": 0.95, "words": [12.43]},
+ {"id": "L07", "kim": "anlatici", "text": "Kulaklık takıyorsun, işe yaramıyor.", "start": 13.61, "dur": 2.09, "words": [13.64, 13.97, 14.93, 15.15]},
+ {"id": "L08", "kim": "anlatici", "text": "İşte patronun sana gülümsüyor… ama aklından seni kovmayı geçiriyor.", "start": 16.12, "dur": 4.49, "words": [16.15, 16.38, 17.22, 17.4, 18.0, 18.6, 19.24, 19.46, 19.94]},
+ {"id": "L09", "kim": "anlatici", "text": "En yakın arkadaşın \"harika görünüyorsun\" diyor.", "start": 21.03, "dur": 2.75, "words": [21.06, 21.17, 21.43, 22.05, 22.67, 23.27]},
+ {"id": "L10", "kim": "anlatici", "text": "Düşüncesi bambaşka bir şey söylüyor.", "start": 24.05, "dur": 2.03, "words": [24.1, 24.66, 25.2, 25.3, 25.46]},
+ {"id": "L11", "kim": "anlatici", "text": "Doğum günün yaklaşıyor.", "start": 26.5, "dur": 1.24, "words": [26.53, 26.77, 27.01]},
+ {"id": "L12", "kim": "anlatici", "text": "Sürpriz partiyi bir hafta önceden duyuyorsun.", "start": 28.01, "dur": 2.46, "words": [28.04, 28.44, 28.84, 29.06, 29.42, 29.84]},
+ {"id": "L13", "kim": "anlatici", "text": "Gece bile kurtuluş yok.", "start": 30.99, "dur": 1.43, "words": [31.17, 31.39, 31.57, 32.11]},
+ {"id": "L14", "kim": "anlatici", "text": "Komşunun düşünceleri duvarın arkasından sızıyor.", "start": 32.69, "dur": 2.86, "words": [32.82, 33.28, 33.94, 34.38, 34.9]},
+ {"id": "L15", "kim": "anlatici", "text": "Ama asıl şok bir hafta sonra geliyor.", "start": 36.22, "dur": 2.36, "words": [36.25, 36.39, 36.81, 37.11, 37.39, 37.79, 37.97]},
+ {"id": "L16", "kim": "anlatici", "text": "Herkesin aklını dinledikten sonra bir şey fark ediyorsun:", "start": 38.9, "dur": 3.34, "words": [39.17, 39.69, 40.01, 40.61, 40.89, 41.11, 41.25, 41.45]},
+ {"id": "L17", "kim": "anlatici", "text": "Kimse seni, senin sandığın kadar düşünmüyormuş.", "start": 42.61, "dur": 3.09, "words": [42.64, 43.03, 43.77, 43.95, 44.47, 44.69]},
+ {"id": "L18", "kim": "anlatici", "text": "Herkes…", "start": 45.97, "dur": 0.63, "words": [46.0]},
+ {"id": "L19", "kim": "anlatici", "text": "sadece kendini düşünüyormuş.", "start": 47.17, "dur": 2.14, "words": [47.2, 47.59, 48.35]}
+]
