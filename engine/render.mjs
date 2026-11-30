@@ -1,4 +1,4 @@
-// render.mjs — frame-exact capture: puppeteer calls window.render(t) for every frame, pipes PNGs into ffmpeg. 16:9, 1920x1080.
+// render.mjs — frame-exact capture: puppeteer calls window.render(t) for every frame, pipes PNGs into ffmpeg. 16:9 1920x1080, or the story's SIZE (e.g. 9:16).
 //   node render.mjs <story>                      full video  -> stories/<story>/out/<name>.mp4 (with stories/<story>/audio/mix.wav if present)
 //   node render.mjs <story> --cues               only writes stories/<story>/audio/cues.json (for audio/mix.py)
 //   node render.mjs <story> --stills=1,5.5,12    contact sheet of chosen seconds -> stories/<story>/out/stills.jpg
@@ -23,7 +23,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
 const page = await browser.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text()); });
-await page.setViewport({ width: 960, height: 540 });
+await page.setViewport({ width: 540, height: 540 });
 await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 120000 });
 const meta = await page.evaluate(() => window.__meta);
@@ -40,12 +40,13 @@ if (args.stills) {
   const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });
   const files = [];
   for (const t of times) { const f = path.join(dir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t)); files.push(f); }
-  const cols = Math.min(files.length, +(args.cols || 3)), rows = Math.ceil(files.length / cols);
+  const cols = Math.min(files.length, +(args.cols || (meta.FW >= meta.FH ? 3 : 6))), rows = Math.ceil(files.length / cols);
   const inputs = files.flatMap(f => ['-i', f]);
-  const lay = files.map((_, i) => `${(i % cols) * 640}_${Math.floor(i / cols) * 360}`).join('|');
+  const [tw, th] = meta.FW >= meta.FH ? [640, 360] : [270, 480];          // a tile keeps the frame's shape
+  const lay = files.map((_, i) => `${(i % cols) * tw}_${Math.floor(i / cols) * th}`).join('|');
   const sheet = path.join(OUT, args.name || 'stills.jpg');
-  const scaleF = files.map((_, i) => `[${i}:v]scale=640:360[v${i}]`).join(';');
-  const filt = files.length === 1 ? `[0:v]scale=640:360` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
+  const scaleF = files.map((_, i) => `[${i}:v]scale=${tw}:${th}[v${i}]`).join(';');
+  const filt = files.length === 1 ? `[0:v]scale=${tw}:${th}` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filt, '-q:v', '3', sheet]);
   console.log('sheet', sheet);
 } else {

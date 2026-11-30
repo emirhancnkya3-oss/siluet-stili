@@ -10,7 +10,12 @@ THREE.ColorManagement.enabled = false;
 const q = new URLSearchParams(location.search);
 const STORY = q.get('story') || 'uykusuz';
 const SCALE = parseFloat(q.get('scale') || '1');
-const W = Math.round(1920 * SCALE), H = Math.round(1080 * SCALE);
+const base = `/stories/${STORY}/`;
+const story = await import(base + 'story.js');
+// frame size: a story may export SIZE = [w, h] (e.g. [1080, 1920] for 9:16); default 16:9 1920 x 1080.
+// UNIT = the short side / 1080: bar heights and lens blur sizes are measured on a 1080-high 16:9 frame and scale with it.
+const [FW, FH] = story.SIZE || [1920, 1080], UNIT = Math.min(FW, FH) / 1080;
+const W = Math.round(FW * SCALE), H = Math.round(FH * SCALE);
 
 const glc = document.getElementById('gl'), out = document.getElementById('out');
 glc.width = W; glc.height = H; out.width = W; out.height = H;
@@ -20,23 +25,21 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 const g = out.getContext('2d');
 
-const base = `/stories/${STORY}/`;
-const story = await import(base + 'story.js');
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(35, W / H, .1, 600);
-const ctx = { THREE, scene, cam, renderer, W, H, S: SCALE, fps: story.FPS || 24, base };
+const ctx = { THREE, scene, cam, renderer, W, H, FW, FH, S: SCALE, fps: story.FPS || 24, base };
 await story.setup(ctx);
-const post = new Post(renderer, W, H);
+const post = new Post(renderer, W, H, UNIT * SCALE);
 
 window.render = (t) => {
   const look = story.frame(t, ctx) || {};
   post.render(scene, cam, look, t);
   g.globalAlpha = 1; g.drawImage(glc, 0, 0);
-  if (story.overlay) { g.save(); g.scale(W / 1920, H / 1080); story.overlay(g, t, ctx, look); g.restore(); }
+  if (story.overlay) { g.save(); g.scale(W / FW, H / FH); story.overlay(g, t, ctx, look); g.restore(); }
   // letterbox last: nothing is drawn over the bars. look.tight (0..1) closes them from 62 to 128 px (bars.js).
-  const bar = barPx(look) * H / 1080;
+  const bar = barPx(look) * UNIT * SCALE;
   if (bar > 0) { g.fillStyle = '#000'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar); }
 };
-window.__meta = { DUR: story.DUR, FPS: story.FPS || 24, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [], LINES: story.LINES || [] };
+window.__meta = { FW, FH, DUR: story.DUR, FPS: story.FPS || 24, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [], LINES: story.LINES || [] };
 window.__ready = true;
 if (!q.has('capture')) { const t0 = performance.now(); const loop = () => { window.render(((performance.now() - t0) / 1000) % story.DUR); requestAnimationFrame(loop); }; loop(); }

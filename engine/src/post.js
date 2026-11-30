@@ -107,8 +107,8 @@ void main(){
 }`;
 
 export class Post {
-  constructor(renderer, W, H) {
-    this.r = renderer; this.W = W; this.H = H;
+  constructor(renderer, W, H, unit = H / 1080) {
+    this.r = renderer; this.W = W; this.H = H; this.unit = unit;   // unit: px per px of a 1080-high frame
     const rt = (depth) => {
       const t = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
       if (depth) { t.depthTexture = new THREE.DepthTexture(W, H); t.depthTexture.type = THREE.UnsignedIntType; }
@@ -138,7 +138,7 @@ export class Post {
   //         flash, grain, fade, bg (clear colour),
   //         tight (0..1: the bars close and the grade turns cold, see bars.js), tightGrade (the grade alone, default = tight) }
   render(scene, cam, look = {}, t = 0) {
-    const r = this.r, sy = this.H / 1080;
+    const r = this.r, sy = this.unit;
     // 1. colour
     r.setClearColor(new THREE.Color(look.bg ?? '#000000'), 1);
     r.setRenderTarget(this.rtCol); r.clear(); r.render(scene, cam);
