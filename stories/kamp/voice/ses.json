@@ -1,0 +1,6 @@
+{
+ "kaynak": "ElevenLabs, tek anlatıcı, tüm metin tek parça (voice/Kamp.mp3)",
+ "ayri_sesler": true,
+ "tek_parca": true,
+ "bolme": "engine/audio/split_voice.py: faster-whisper medium ile kelime zamanları, cümle aralarındaki en sessiz noktadan kesim"
+}

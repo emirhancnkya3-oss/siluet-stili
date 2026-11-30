@@ -87,12 +87,12 @@ Bant bir yerde 128 piksele kapanıyor: **22,8–26,9** ("Ahmet ise durdu. Düş�
 ## Altyazı
 
 - **Font:** Inter Black. Türkçe harflerin hepsi var (ğ, ş, ı, İ, ö, ü, ç) ve sistemde kurulu.
-- **Boyut:** orta, 62 px (1080 genişlikte).
-- **Yerleşim:** en fazla iki satır. Satırlar kelime sınırından kırılıyor.
-- **Konum:** karenin %64'ü hizasında. Shorts ve Reels'in alttaki başlık ve buton alanının üstünde, sağdaki butonlardan da uzak.
+- **Boyut:** orta, 60 px (1080 genişlikte).
+- **Yerleşim:** en fazla iki satır. Uzun cümle eşit parçalara bölünüyor, iki satır da dengeli kırılıyor; tek kelime yalnız kalmıyor.
+- **Konum:** karenin %70'i hizasında (y = 1335). Shorts ve Reels'in alttaki başlık ve buton alanının üstünde, sağdaki butonlardan da uzak.
 - **Okunurluk:** krem renk, ince koyu dış çizgi ve yumuşak gölge. Arkasında kutu yok.
 - **Vurgu:** o an söylenen kelime sıcak turuncuya dönüyor (kelime zamanları `satirlar.json` içinde).
-- **Bilgi kartları:** kartın kendi büyük yazısı üst yarıda, altyazı aynı yerde kalıyor.
+- **Bilgi kartları ve telefonlar:** kartın büyük numarası, ikonu ve telefon ekranı üst yarıda; altyazı onların altında, aynı yerde kalıyor.
 
 ## Ses
 
@@ -124,3 +124,25 @@ Bant bir yerde 128 piksele kapanıyor: **22,8–26,9** ("Ahmet ise durdu. Düş�
 | Parlak renk görünürlüğü artırır | Turuncu branda havadan kolay görülür |
 | Üç düdük = yardım | Üçlü sinyal (üç düdük, üç ışık, üç ateş) yaygın kabul gören bir imdat işaretidir |
 | Bulunmalarını sağlayan şey: gidilecek yeri ve dönüş gününü birine söylemek | Doğa güvenliğinin ilk kuralı. Arama, dönüş günü geçince bu bilgiyle başlar |
+
+## Dosyalar
+
+- `story.js`: setler, planlar, oyunculuk, altyazı, sinema bandı. `SIZE = [1080, 1920]` ile dikey kare.
+- `paint.js`: gökyüzü, çam katmanları, sis, çadır, ateş, araba, kaya, branda, helikopter ve ışık hüzmeleri.
+- `ui.js`: kural kartları (numara ve ikon) ile telefon ekranları.
+- `ses.py`: müzik, efektler ve ambiyans. `engine/audio/mix.py` bu dosyayı çalıştırıyor.
+- `voice/Kamp.mp3`: ElevenLabs'ten gelen ham kayıt.
+- `voice/metin.txt`: seslendirilen metin.
+- `voice/satir/`: kayıttan kesilen satırlar.
+- `voice/satirlar.json`: satırlar ve kelime zamanları.
+- `voice/ses.json`: `tek_parca: true` ayarı. Satırlar tek kazançla seviyeleniyor ve müzik yalnızca konuşulan yerlerde kısılıyor.
+
+`engine/` klasöründen yeniden üretmek için:
+
+```bash
+python audio/split_voice.py ../stories/kamp ../stories/kamp/voice/Kamp.mp3 ../stories/kamp/voice/metin.txt   # yalnızca ses değişirse
+node render.mjs kamp --stills=2,9,24,28,47,62 --scale=0.5
+node render.mjs kamp --cues
+python audio/mix.py ../stories/kamp
+node render.mjs kamp --name=kamp_v1
+```
