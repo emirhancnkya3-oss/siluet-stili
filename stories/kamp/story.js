@@ -109,7 +109,7 @@ export async function setup(ctx) {
   W.log = card(A, 2.7, .42, (g, w, h) => P.log(g, w, h), { pos: [.75, .21, -5.0], px: 300 }); sorted(W.log);
   W.tarp = card(A, 2.6, 1.9, null, { pos: [2.4, .02, -5.8], rot: [-Math.PI / 2, 0, 0], px: 220, order: 2 });
   // helicopter and its search light
-  W.heli = card(A, 7, 3.6, null, { pos: [20, 13, -26], px: 120 }); W.heli.userData.keep = true; sorted(W.heli);
+  W.heli = card(A, 10, 5.2, null, { pos: [20, 13, -26], px: 120 }); W.heli.userData.keep = true; sorted(W.heli);
   W.beamPiv = new THREE.Group(); A.add(W.beamPiv);
   W.beam = card(W.beamPiv, 7, 24, (g, w, h) => P.beam(g, w, h), { pos: [0, -12, 0], px: 20, add: true, noDepth: true, order: 950 }); W.beam.userData.keep = true;
   W.spot = card(A, 4.5, 4.5, (g, w, h) => P.glow(g, w, h, '230,238,255', .25), { pos: [2.4, .03, -5.6], rot: [-Math.PI / 2, 0, 0], px: 40, add: true, order: 3 }); W.spot.userData.keep = true;
@@ -129,8 +129,9 @@ export async function setup(ctx) {
     for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, z = -3 - i * 3.2 - Rr() * 2, x = side * (4.2 + Rr() * 4), hh = 11 + Rr() * 4;
       sorted(card(G, hh * .5, hh, (g, w, h) => P.pine(g, w, h, mix('#2c4344', '#3a5450', Rr()), seed + i), { pos: [x, hh / 2, z], px: 30 })); }
     const fogs = [[0, 3, -60, 140, 14], [0, 1.6, -30, 90, 7], [0, 1, -16, 50, 4]].map(([x, y, z, w, h], i) => { const m = card(G, w, h, (g, ww, hh) => P.fog(g, ww, hh, '214,222,232', seed + i), { pos: [x, y, z], px: 8, order: 3, noDepth: true }); m.userData.keep = true; m.userData.x0 = x; return m; });
-    const trees = variant === 1 ? [[-.4, -15.5, 7.5, 1.5, 3], [.6, -17.2, 8.5, 1.7, 4]] : [[0, -13, 10, 2.4, 6]];
+    const trees = variant === 1 ? [[-.4, -15.5, 7.5, 1.5, 3], [.6, -17.2, 8.5, 1.7, 4]] : [[0, -13, 9, 1.9, 6]];
     for (const [x, z, w, h, s] of trees) sorted(card(G, w, h, (g, ww, hh) => P.fallen(g, ww, hh, s), { pos: [x, h * .42, z], px: 110 }));
+    for (const [x, z, w, h] of trees) { const lg = card(G, w * .9, h * 2.2, (g, ww, hh) => P.glow(g, ww, hh, '255,232,180', .2), { pos: [x, h * .5, z + .3], px: 30, add: true }); lg.userData.keep = true; lg.material.opacity = .45; sorted(lg); }
     const car = card(G, 1.95, 1.5, null, { pos: [0, .75, -4], px: 300 }); sorted(car);
     const beams = card(G, 5, 12, (g, w, h) => P.headBeam(g, w, h), { pos: [0, .03, -10.6], rot: [-Math.PI / 2, 0, 0], px: 40, add: true, order: 2 }); beams.userData.keep = true;
     const tail = card(G, 2.6, 1.2, (g, w, h) => P.glow(g, w, h, '255,60,40', .08), { pos: [0, .75, -3.9], px: 60, add: true }); tail.userData.keep = true; sorted(tail);
@@ -162,7 +163,7 @@ export async function setup(ctx) {
   card(E, 120, 60, (g, w, h) => P.ground(g, w, h, { col: '#3c4a46', seed: 12 }), { pos: [0, 0, -25], rot: [-Math.PI / 2, 0, 0], px: 16, order: 1 });
   W.Elayers = [[-70, 70, 30, '#3d4f5e', 60], [-42, 50, 22, '#2d3d48', 40], [-26, 36, 16, '#22303a', 28], [-14, 24, 12, '#18232b', 18], [-6, 14, 9, '#0f171d', 8]].map(([z, w, h, col, n], i) => {
     const m = card(E, w, h, (g, ww, hh) => P.trunks(g, ww, hh, { seed: 50 + i, col, n }), { pos: [0, h / 2, z], px: 24, order: 2 + i * 2 });
-    if (i < 4) { const f = card(E, w * 1.3, h * .35, (g, ww, hh) => P.fog(g, ww, hh, '190,200,225', 60 + i), { pos: [0, h * .14, z + 1.5], px: 6, order: 3 + i * 2, noDepth: true }); f.userData.keep = true; f.userData.fog = true; f.material.opacity = .2; }
+    if (i < 4) { const f = card(E, w * 1.3, h * .35, (g, ww, hh) => P.fog(g, ww, hh, '190,200,225', 60 + i), { pos: [0, h * .14, z + 1.5], px: 6, order: 3 + i * 2, noDepth: true }); f.userData.keep = true; f.userData.fog = true; f.material.opacity = .09; }
     return m; });
   W.runner = new Stick(E, { height: 1.75, hood: '#8a909a', hoodDark: '#5a5f68', rim: '#c8d4ff', px: 200, order: 6 });
 
@@ -185,7 +186,7 @@ export async function setup(ctx) {
     { t: 8.0, move: 'cut', pos: c(0, 1.6, 4.5), look: c(0, 1.7, -4), fov: 50, push: 1.6 },
     { t: 9.9, move: 'cut', pos: a(-1.0, 1.25, -2.2), look: a(-5.0, 1.0, -9.5), fov: 44, push: 0, drift: [.12, 0, 0] },
     { t: 11.1, move: 'cut', pos: b(.9, 1.35, .8), look: b(0, 1.2, -15), fov: 46, push: 1.4 },
-    { t: 14.4, move: 'cut', pos: b2(2.0, 1.5, -1.2), look: b2(-.3, 1.3, -13), fov: 46, push: 1.6 },
+    { t: 14.4, move: 'cut', pos: b2(1.3, 2.1, -.5), look: b2(-.1, .7, -13), fov: 42, push: 1.6 },
     { t: 15.6, move: 'cut', pos: d(0, 62, 14), look: d(0, 0, -.5), fov: 50 },
     { t: 18.15, move: 'glide', dur: 2.5, pos: d(0, 140, 30), look: d(0, 0, -1), fov: 52 },
     { t: 18.2, move: 'cut', pos: e(-.4, 1.55, 3.5), look: e(.6, 1.6, -20), fov: 50, push: 1.0 },
@@ -207,7 +208,7 @@ export async function setup(ctx) {
     { t: 60.6, move: 'cut', pos: c(0, .6, 6), look: c(0, .6, -4), fov: 50 },
     { t: 64.2, move: 'glide', dur: 3.3, pos: c(.45, 2.15, 1.2), look: c(.45, 2.15, -4), fov: 46 },
   ], { fps: FPS });
-  W.path.kick(0, 1.2).kick(4.45, 1).kick(21.9, .8);
+  W.path.kick(.12, 1.2).kick(4.45, 1).kick(21.9, .8);
 
   // ================================================================ captions
   buildCaptions();
@@ -215,7 +216,7 @@ export async function setup(ctx) {
   // ================================================================ sound cues (engine/audio/mix.py + muzik.py read these)
   const cuts = SH.map(s => s[0]).filter(x => x > .5);
   for (const x of cuts) if (![.7, 4.3, 26.9, 31.2, 39.2, 42.0, 8.0, 36.5, 57.0, 60.6, 22.8].includes(x)) CUES.push({ t: x, s: 'cut' });
-  CUES.push({ t: 0, s: 'thunder', g: 1 }, { t: .7, s: 'flashcut' }, { t: 4.4, s: 'thunder', g: .8 }, { t: 5.35, s: 'thunder', g: .45 },
+  CUES.push({ t: .1, s: 'thunder', g: 1 }, { t: .7, s: 'flashcut' }, { t: 4.4, s: 'thunder', g: .8 }, { t: 5.35, s: 'thunder', g: .45 },
     { t: 8.0, s: 'blip' }, { t: 8.35, s: 'error' }, { t: 10.15, s: 'door' }, { t: 10.4, s: 'engine' }, { t: 12.7, s: 'brake' }, { t: 14.4, s: 'brake' },
     { t: 21.9, s: 'stamp' }, { t: 26.9, s: 'card' }, { t: 31.2, s: 'card' }, { t: 39.2, s: 'card' }, { t: 42.0, s: 'card' },
     { t: 32.7, s: 'off' }, { t: 36.5, s: 'blip' }, { t: 36.9, s: 'error' }, { t: 38.05, s: 'sent' },
@@ -269,8 +270,8 @@ function drawCaptions(g, t, k) {
 
 // ------------------------------------------------------------------ frame
 const blinkAt = (t, seed) => { const p = 2.6 + (seed % 3) * .7, x = (t + seed * .37) % p; return x < .12 ? 1 - Math.abs(x - .06) / .06 : 0; };
-const STORM_FLASH = [0, .38, 4.45, 4.62, 5.35];
-const flashAt = t => STORM_FLASH.reduce((m, x) => Math.max(m, t >= x ? Math.exp(-(t - x) / .07) * (x === 0 ? 1 : .8) : 0), 0);
+const STORM_FLASH = [.12, .45, 4.45, 4.62, 5.35];
+const flashAt = t => STORM_FLASH.reduce((m, x) => Math.max(m, t >= x ? Math.exp(-(t - x) / .07) * (x < 1 ? .9 : .8) : 0), 0);
 const WHISTLES = [47.5, 48.1, 48.7];
 const tmp = new THREE.Vector3();
 
@@ -291,16 +292,16 @@ export function frame(t, ctx) {
     if (set === 'B') { const k = smoother(ramp(t, 11.1, 12.75)); z = lerp(-2.5, -9.5, k); brake = t > 12.65 ? 1 : 0; }
     R.car.position.z = z; R.tail.position.z = z + .1; R.beams.position.z = z - 6.4;
     if (R.brake !== brake) { R.brake = brake; R.car.userData.paint.redraw = R.car.userData.paint.redraw; const p = R.car.userData.paint; p.g.clearRect(0, 0, p.w, p.h); P.carRear(p.g, p.w, p.h, { brake }); p.tex.needsUpdate = true; }
-    R.tail.material.opacity = .35 + .55 * brake; R.beams.material.opacity = .85;
+    R.tail.material.opacity = .35 + .55 * brake; R.beams.material.opacity = set === 'B2' ? .5 : .85;
     for (const f of R.fogs) f.position.x = f.userData.x0 + Math.sin(t * .15 + f.position.z) * 2;
     R.car.material.color.set('#c6ccd6');
     focusOn([G.position.x, 1, z - 6], 9, 7, 1.6);
     Object.assign(look, { sat: .8, lift: [.05, .052, .064] });
   }
   if (set === 'D') {
-    tintGroup(W.D, '#c4ccd4'); for (const [i, f] of W.Dfog.entries()) { f.position.x = f.userData.x0 + Math.sin(t * .2 + i) * 4 + (t - 15.6) * (i + 1) * .4; f.material.opacity = .2; }
-    W.Dlight.material.opacity = .5 + .2 * Math.sin(t * 7);
-    focusOn([4000, 0, 0], 2, 60, 1); Object.assign(look, { sat: .78, vignette: .65 });
+    tintGroup(W.D, '#e2ebe4'); for (const [i, f] of W.Dfog.entries()) { f.position.x = f.userData.x0 + Math.sin(t * .2 + i) * 4 + (t - 15.6) * (i + 1) * .4; f.material.opacity = .09; }
+    W.Dlight.material.opacity = .9 + .1 * Math.sin(t * 7);
+    focusOn([4000, 0, 0], 2, 60, 1); Object.assign(look, { sat: 1.0, vignette: .62, contrast: 1.08, lift: [.03, .035, .04] });
   }
   if (set === 'E') {
     tintGroup(W.E, TINT.deep);
@@ -367,8 +368,8 @@ function frameCamp(t, name, mode, look, focusOn) {
   W.heli.visible = heliOn; W.beamPiv.visible = heliOn; W.spot.visible = name === 'bulundu';
   if (heliOn) {
     let hx, hy, hz, ang;
-    if (name === 'heli') { const k = smoother(ramp(t, 50.3, 53.8)); hx = lerp(11, 3.5, k); hy = 11 + Math.sin(t * 1.5) * .3; hz = -22; ang = .5 * Math.sin(t * .9) - .15; }
-    else { const k = smoother(ramp(t, 54, 56.5)); hx = lerp(6, 3.8, k); hy = lerp(12.5, 10, k) + Math.sin(t * 1.4) * .2; hz = -15; ang = Math.atan2(hx - 2.4, hy) * 1; }
+    if (name === 'heli') { const k = smoother(ramp(t, 50.3, 53.8)); hx = lerp(9, 2.5, k); hy = 9.5 + Math.sin(t * 1.5) * .3; hz = -17; ang = .5 * Math.sin(t * .9) - .15; }
+    else { const k = smoother(ramp(t, 54, 56.5)); hx = lerp(5.5, 3.6, k); hy = lerp(10, 8.2, k) + Math.sin(t * 1.4) * .2; hz = -12; ang = Math.atan2(hx - 2.4, hy) * 1; }
     W.heli.position.set(hx, hy, hz); W.heli.material.color.set(mode === 'dawn' ? '#b8a0a8' : '#ffffff');
     const p = W.heli.userData.paint; p.g.setTransform(1, 0, 0, 1, 0, 0); p.g.clearRect(0, 0, p.w, p.h); P.heli(p.g, p.w, p.h, t); p.tex.needsUpdate = true;
     W.beamPiv.position.set(hx - .5, hy - .3, hz + .1); W.beamPiv.rotation.z = ang;
