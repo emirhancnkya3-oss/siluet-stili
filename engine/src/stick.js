@@ -50,9 +50,10 @@ export class Stick {
   //       hoodBack (the hood hanging behind the neck), strings, apron (colour), hat ('beanie'|'toque'|'cap'|null), hatColor,
   //       rim (colour), rimDir ([x,y] in screen space, unit), rimW (head units), px (texture px per head unit),
   //       extra(g, J, tx, ty, px, sil, when) : props drawn with the figure; when = 'back' | 'mid' | 'front'
+//       thin (0..1): a slimmer, more elegant figure: thinner sticks (-35 %), a narrower hoodie (-20 %), slimmer sleeves (-30 %), a smaller head
   constructor(parent, opts = {}) {
     this.o = Object.assign({ height: 1.75, hood: '#36b39b', hoodDark: '#1f7f6e', hoodBack: true, strings: true, apron: null, hat: null, hatColor: '#f08a3c',
-      rim: '#f6c48a', rimDir: [1, -.35], rimW: .045, px: 150, ink: '#08070b', face: '#fbf6ee', extra: null }, opts);
+      rim: '#f6c48a', rimDir: [1, -.35], rimW: .045, px: 150, ink: '#08070b', face: '#fbf6ee', extra: null, thin: 0 }, opts);
     const U = 5.2;                                             // canvas covers 5.2 x 5.6 head units (arms can reach up)
     this.U = U; this.VU = 5.6;
     this.P = paintTex(U * this.o.px, this.VU * this.o.px, null);
@@ -86,7 +87,8 @@ export class Stick {
   }
 
   _figure(g, J, tx, ty, px, sil) {
-    const o = this.o, ink = sil ? '#000' : o.ink, lw = .14 * px, C = c => sil ? '#000' : c, u = px;
+    const o = this.o, ink = sil ? '#000' : o.ink, th = o.thin || 0, tl = 1 - .35 * th, tb = 1 - .2 * th, ts = 1 - .3 * th, hr = .5 * (1 - .08 * th);
+    const lw = .14 * px * tl, C = c => sil ? '#000' : c, u = px;
     const line = (pts, w, col, cap = 'round') => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = cap; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(tx(p[0]), ty(p[1])) : g.moveTo(tx(p[0]), ty(p[1]))); g.stroke(); };
     const dot = (p, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(tx(p[0]), ty(p[1]), r * px, 0, 7); g.fill(); };
     const along = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
@@ -101,6 +103,7 @@ export class Stick {
     const hand = arm => {
       const el = arm[1], h = arm[2], a = Math.atan2(el[1] - h[1], h[0] - el[0]);
       g.save(); g.translate(tx(h[0]), ty(h[1])); g.rotate(a); g.fillStyle = ink;
+      const hs = 1 - .15 * (o.thin || 0); g.scale(hs, hs);
       g.beginPath(); g.ellipse(.035 * u, 0, .135 * u, .112 * u, 0, 0, 7); g.fill();
       g.beginPath(); g.ellipse(.02 * u, -.1 * u, .07 * u, .05 * u, -.45, 0, 7); g.fill(); g.restore();
     };
@@ -108,9 +111,9 @@ export class Stick {
       line(arm, lw, ink); hand(arm);
       if (!o.hood) return;
       const [s, e, h] = arm, col = C(back ? o.hoodDark : o.hood), cuff = sil ? '#000' : back ? mix(o.hoodDark, '#000000', .28) : o.hoodDark;
-      dot(s, .185, ink); line([s, e, along(e, h, .9)], .37 * px, ink, 'butt');
-      dot(s, .152, col); line([s, e, along(e, h, .8)], .30 * px, col, 'butt');
-      line([along(e, h, .745), along(e, h, .925)], .41 * px, ink, 'butt'); line([along(e, h, .765), along(e, h, .905)], .34 * px, cuff, 'butt');
+      dot(s, .185 * ts, ink); line([s, e, along(e, h, .9)], .37 * ts * px, ink, 'butt');
+      dot(s, .152 * ts, col); line([s, e, along(e, h, .8)], .30 * ts * px, col, 'butt');
+      line([along(e, h, .745), along(e, h, .925)], .41 * ts * px, ink, 'butt'); line([along(e, h, .765), along(e, h, .905)], .34 * ts * px, cuff, 'butt');
     };
     if (o.extra) o.extra(g, J, tx, ty, px, sil, 'back');
     // back limbs first
@@ -120,7 +123,7 @@ export class Stick {
     if (o.hood) {
       const n = J.neck, h = J.hip, lean = Math.atan2(n[0] - h[0], n[1] - h[1]);
       g.save(); g.translate(tx(h[0]), ty(h[1])); g.rotate(lean);
-      const H = L.torso * u, tw = .62 * u, bw = .58 * u, hem = .15 * u;
+      const H = L.torso * u, tw = .62 * tb * u, bw = .58 * tb * u, hem = .15 * u;
       if (o.hoodBack) {                                                        // the hood hangs behind the neck
         g.beginPath(); g.moveTo(.06 * u, -H - .09 * u); g.quadraticCurveTo(-.22 * u, -H - .19 * u, -.41 * u, -H + .02 * u);
         g.quadraticCurveTo(-.51 * u, -H + .32 * u, -.34 * u, -H + .47 * u); g.quadraticCurveTo(-.2 * u, -H + .4 * u, -.16 * u, -H + .2 * u); g.closePath();
@@ -154,7 +157,7 @@ export class Stick {
     line(J.legs[0], lw, ink); shoe(J.legs[0]);
     if (o.extra) o.extra(g, J, tx, ty, px, sil, 'mid');
     // head and hat
-    dot(J.head, .5, ink);
+    dot(J.head, hr, ink);
     const hx = tx(J.head[0]), hy = ty(J.head[1]), hc = C(o.hatColor), hd = sil ? '#000' : mix(o.hatColor, '#000000', .2);
     if (o.hat === 'beanie') {
       g.fillStyle = hc; g.beginPath(); g.ellipse(hx, hy - .14 * u, .535 * u, .46 * u, 0, Math.PI, 0); g.closePath(); g.fill();

@@ -1,0 +1,1128 @@
+[
+ {
+  "id": "L01",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   0.04,
+   0.99
+  ],
+  "words": [
+   {
+    "w": "Gece",
+    "s": 0,
+    "e": 0.3
+   },
+   {
+    "w": "yarısı.",
+    "s": 0.3,
+    "e": 0.58
+   }
+  ],
+  "text": "Gece yarısı.",
+  "dur": 0.95
+ },
+ {
+  "id": "L02",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   1.22,
+   3.27
+  ],
+  "words": [
+   {
+    "w": "Hesabında",
+    "s": 0,
+    "e": 0.48
+   },
+   {
+    "w": "sadece",
+    "s": 0.48,
+    "e": 0.76
+   },
+   {
+    "w": "3",
+    "s": 0.76,
+    "e": 1.26
+   },
+   {
+    "w": "dolar",
+    "s": 1.26,
+    "e": 1.64
+   },
+   {
+    "w": "var.",
+    "s": 1.64,
+    "e": 1.82
+   }
+  ],
+  "text": "Hesabında sadece 3 dolar var.",
+  "dur": 2.05
+ },
+ {
+  "id": "L03",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   3.53,
+   7.52
+  ],
+  "words": [
+   {
+    "w": "ATM'ye",
+    "s": 0,
+    "e": 0.37
+   },
+   {
+    "w": "gidiyorsun,",
+    "s": 0.37,
+    "e": 0.77
+   },
+   {
+    "w": "kartı",
+    "s": 1.03,
+    "e": 1.49
+   },
+   {
+    "w": "takıyorsun",
+    "s": 1.49,
+    "e": 1.87
+   },
+   {
+    "w": "ve",
+    "s": 1.87,
+    "e": 2.37
+   },
+   {
+    "w": "20",
+    "s": 2.37,
+    "e": 2.73
+   },
+   {
+    "w": "dolar",
+    "s": 2.73,
+    "e": 3.07
+   },
+   {
+    "w": "istiyorsun.",
+    "s": 3.07,
+    "e": 3.45
+   }
+  ],
+  "text": "ATM'ye gidiyorsun, kartı takıyorsun ve 20 dolar istiyorsun.",
+  "dur": 3.99
+ },
+ {
+  "id": "L04",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   7.77,
+   10.01
+  ],
+  "words": [
+   {
+    "w": "Ekranda",
+    "s": 0,
+    "e": 0.61
+   },
+   {
+    "w": "işlem",
+    "s": 0.61,
+    "e": 1.13
+   },
+   {
+    "w": "reddedildi",
+    "s": 1.13,
+    "e": 1.75
+   },
+   {
+    "w": "yazıyor.",
+    "s": 1.75,
+    "e": 2.07
+   }
+  ],
+  "text": "Ekranda işlem reddedildi yazıyor.",
+  "dur": 2.24
+ },
+ {
+  "id": "L05",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   10.34,
+   12.06
+  ],
+  "words": [
+   {
+    "w": "Ama",
+    "s": 0,
+    "e": 0.14
+   },
+   {
+    "w": "makine",
+    "s": 0.14,
+    "e": 0.58
+   },
+   {
+    "w": "yine",
+    "s": 0.58,
+    "e": 0.76
+   },
+   {
+    "w": "de",
+    "s": 0.76,
+    "e": 0.96
+   },
+   {
+    "w": "para",
+    "s": 0.96,
+    "e": 1.12
+   },
+   {
+    "w": "veriyor.",
+    "s": 1.12,
+    "e": 1.54
+   }
+  ],
+  "text": "Ama makine yine de para veriyor.",
+  "dur": 1.72
+ },
+ {
+  "id": "L06",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   12.33,
+   14.62
+  ],
+  "words": [
+   {
+    "w": "Ertesi",
+    "s": 0,
+    "e": 0.35
+   },
+   {
+    "w": "gece",
+    "s": 0.35,
+    "e": 0.53
+   },
+   {
+    "w": "aynı",
+    "s": 0.53,
+    "e": 0.91
+   },
+   {
+    "w": "saatte",
+    "s": 0.91,
+    "e": 1.37
+   },
+   {
+    "w": "tekrar",
+    "s": 1.37,
+    "e": 1.63
+   },
+   {
+    "w": "deniyorsun.",
+    "s": 1.63,
+    "e": 2.13
+   }
+  ],
+  "text": "Ertesi gece aynı saatte tekrar deniyorsun.",
+  "dur": 2.29
+ },
+ {
+  "id": "L07",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   14.62,
+   15.99
+  ],
+  "words": [
+   {
+    "w": "Yine",
+    "s": 0.1,
+    "e": 0.58
+   },
+   {
+    "w": "para",
+    "s": 0.58,
+    "e": 0.74
+   },
+   {
+    "w": "geliyor.",
+    "s": 0.74,
+    "e": 1.08
+   }
+  ],
+  "text": "Yine para geliyor.",
+  "dur": 1.37
+ },
+ {
+  "id": "L08",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   16.14,
+   17.93
+  ],
+  "words": [
+   {
+    "w": "Hesabından",
+    "s": 0,
+    "e": 0.48
+   },
+   {
+    "w": "tek",
+    "s": 0.48,
+    "e": 0.82
+   },
+   {
+    "w": "kuruş",
+    "s": 0.82,
+    "e": 1.16
+   },
+   {
+    "w": "düşmüyor.",
+    "s": 1.16,
+    "e": 1.6
+   }
+  ],
+  "text": "Hesabından tek kuruş düşmüyor.",
+  "dur": 1.79
+ },
+ {
+  "id": "L09",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   17.93,
+   19.69
+  ],
+  "words": [
+   {
+    "w": "Bu",
+    "s": 0.05,
+    "e": 0.55
+   },
+   {
+    "w": "gerçekten",
+    "s": 0.55,
+    "e": 0.91
+   },
+   {
+    "w": "yaşandı.",
+    "s": 0.91,
+    "e": 1.69
+   }
+  ],
+  "text": "Bu gerçekten yaşandı.",
+  "dur": 1.76
+ },
+ {
+  "id": "L10",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   19.85,
+   21.41
+  ],
+  "words": [
+   {
+    "w": "2011,",
+    "s": 0,
+    "e": 0.27
+   },
+   {
+    "w": "Avustralya.",
+    "s": 0.67,
+    "e": 1.43
+   }
+  ],
+  "text": "2011, Avustralya.",
+  "dur": 1.56
+ },
+ {
+  "id": "L11",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   21.57,
+   23.83
+  ],
+  "words": [
+   {
+    "w": "Dan",
+    "s": 0,
+    "e": 0.19
+   },
+   {
+    "w": "Saunders",
+    "s": 0.19,
+    "e": 0.63
+   },
+   {
+    "w": "adında",
+    "s": 0.63,
+    "e": 0.99
+   },
+   {
+    "w": "sıradan",
+    "s": 0.99,
+    "e": 1.53
+   },
+   {
+    "w": "bir",
+    "s": 1.53,
+    "e": 1.71
+   },
+   {
+    "w": "barman.",
+    "s": 1.71,
+    "e": 2.07
+   }
+  ],
+  "text": "Dan Saunders adında sıradan bir barman.",
+  "dur": 2.26
+ },
+ {
+  "id": "L12",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   23.99,
+   26.82
+  ],
+  "words": [
+   {
+    "w": "4,5",
+    "s": 0,
+    "e": 0.51
+   },
+   {
+    "w": "ay",
+    "s": 0.51,
+    "e": 0.71
+   },
+   {
+    "w": "boyunca",
+    "s": 0.71,
+    "e": 1.11
+   },
+   {
+    "w": "her",
+    "s": 1.11,
+    "e": 1.37
+   },
+   {
+    "w": "gece",
+    "s": 1.37,
+    "e": 1.69
+   },
+   {
+    "w": "aynı",
+    "s": 1.69,
+    "e": 2.03
+   },
+   {
+    "w": "ATM'ye",
+    "s": 2.03,
+    "e": 2.53
+   },
+   {
+    "w": "gidiyor.",
+    "s": 2.53,
+    "e": 2.83
+   }
+  ],
+  "text": "4,5 ay boyunca her gece aynı ATM'ye gidiyor.",
+  "dur": 2.83
+ },
+ {
+  "id": "L13",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   26.82,
+   32.83
+  ],
+  "words": [
+   {
+    "w": "Özel",
+    "s": 0,
+    "e": 0.66
+   },
+   {
+    "w": "jetler",
+    "s": 0.66,
+    "e": 1.0
+   },
+   {
+    "w": "kiralıyor,",
+    "s": 1.0,
+    "e": 1.58
+   },
+   {
+    "w": "villalarda",
+    "s": 1.72,
+    "e": 2.36
+   },
+   {
+    "w": "havuz",
+    "s": 2.36,
+    "e": 2.74
+   },
+   {
+    "w": "partileri",
+    "s": 2.74,
+    "e": 3.14
+   },
+   {
+    "w": "veriyor,",
+    "s": 3.14,
+    "e": 3.58
+   },
+   {
+    "w": "arkadaşlarının",
+    "s": 3.72,
+    "e": 4.6
+   },
+   {
+    "w": "okul",
+    "s": 4.6,
+    "e": 4.94
+   },
+   {
+    "w": "borçlarını",
+    "s": 4.94,
+    "e": 5.36
+   },
+   {
+    "w": "ödüyor.",
+    "s": 5.36,
+    "e": 5.76
+   }
+  ],
+  "text": "Özel jetler kiralıyor, villalarda havuz partileri veriyor, arkadaşlarının okul borçlarını ödüyor.",
+  "dur": 6.01
+ },
+ {
+  "id": "L14",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   32.97,
+   35.81
+  ],
+  "words": [
+   {
+    "w": "Toplamda",
+    "s": 0,
+    "e": 0.59
+   },
+   {
+    "w": "1,6",
+    "s": 0.59,
+    "e": 1.63
+   },
+   {
+    "w": "milyon",
+    "s": 1.63,
+    "e": 2.19
+   },
+   {
+    "w": "dolar.",
+    "s": 2.19,
+    "e": 2.47
+   }
+  ],
+  "text": "Toplamda 1,6 milyon dolar.",
+  "dur": 2.84
+ },
+ {
+  "id": "L15",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   36.11,
+   37.77
+  ],
+  "words": [
+   {
+    "w": "Ama",
+    "s": 0,
+    "e": 0.15
+   },
+   {
+    "w": "göremediğin",
+    "s": 0.15,
+    "e": 0.89
+   },
+   {
+    "w": "bir",
+    "s": 0.89,
+    "e": 0.99
+   },
+   {
+    "w": "şey",
+    "s": 0.99,
+    "e": 1.19
+   },
+   {
+    "w": "var.",
+    "s": 1.19,
+    "e": 1.39
+   }
+  ],
+  "text": "Ama göremediğin bir şey var.",
+  "dur": 1.66
+ },
+ {
+  "id": "L16",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   38.06,
+   39.05
+  ],
+  "words": [
+   {
+    "w": "O",
+    "s": 0,
+    "e": 0.06
+   },
+   {
+    "w": "para",
+    "s": 0.06,
+    "e": 0.28
+   },
+   {
+    "w": "bitmiyor.",
+    "s": 0.28,
+    "e": 0.8
+   }
+  ],
+  "text": "O para bitmiyor.",
+  "dur": 0.99
+ },
+ {
+  "id": "L17",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   39.05,
+   40.76
+  ],
+  "words": [
+   {
+    "w": "Ama",
+    "s": 0.01,
+    "e": 0.37
+   },
+   {
+    "w": "vicdanı",
+    "s": 0.37,
+    "e": 0.97
+   },
+   {
+    "w": "da",
+    "s": 0.97,
+    "e": 1.01
+   },
+   {
+    "w": "susmuyor.",
+    "s": 1.01,
+    "e": 1.57
+   }
+  ],
+  "text": "Ama vicdanı da susmuyor.",
+  "dur": 1.71
+ },
+ {
+  "id": "L18",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   40.96,
+   43.72
+  ],
+  "words": [
+   {
+    "w": "Geceleri",
+    "s": 0,
+    "e": 0.48
+   },
+   {
+    "w": "uyuyamıyor,",
+    "s": 0.48,
+    "e": 1.06
+   },
+   {
+    "w": "psikoloğa",
+    "s": 1.24,
+    "e": 1.78
+   },
+   {
+    "w": "gitmeye",
+    "s": 1.78,
+    "e": 2.1
+   },
+   {
+    "w": "başlıyor.",
+    "s": 2.1,
+    "e": 2.58
+   }
+  ],
+  "text": "Geceleri uyuyamıyor, psikoloğa gitmeye başlıyor.",
+  "dur": 2.76
+ },
+ {
+  "id": "L19",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   43.89,
+   47.53
+  ],
+  "words": [
+   {
+    "w": "Ve",
+    "s": 0,
+    "e": 0.13
+   },
+   {
+    "w": "bir",
+    "s": 0.13,
+    "e": 0.27
+   },
+   {
+    "w": "gün",
+    "s": 0.27,
+    "e": 0.55
+   },
+   {
+    "w": "kimse",
+    "s": 0.55,
+    "e": 0.97
+   },
+   {
+    "w": "onu",
+    "s": 0.97,
+    "e": 1.23
+   },
+   {
+    "w": "yakalamadan",
+    "s": 1.23,
+    "e": 1.87
+   },
+   {
+    "w": "kendi",
+    "s": 1.87,
+    "e": 2.29
+   },
+   {
+    "w": "ayağıyla",
+    "s": 2.29,
+    "e": 2.81
+   },
+   {
+    "w": "polise",
+    "s": 2.81,
+    "e": 3.19
+   },
+   {
+    "w": "gidiyor.",
+    "s": 3.19,
+    "e": 3.51
+   }
+  ],
+  "text": "Ve bir gün kimse onu yakalamadan kendi ayağıyla polise gidiyor.",
+  "dur": 3.64
+ },
+ {
+  "id": "L20",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   47.76,
+   49.19
+  ],
+  "words": [
+   {
+    "w": "1 yıl",
+    "s": 0,
+    "e": 0.44
+   },
+   {
+    "w": "hapis",
+    "s": 0.44,
+    "e": 0.74
+   },
+   {
+    "w": "yatıyor.",
+    "s": 0.74,
+    "e": 1.1
+   }
+  ],
+  "text": "1 yıl hapis yatıyor.",
+  "dur": 1.43
+ },
+ {
+  "id": "L21",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   49.46,
+   50.93
+  ],
+  "words": [
+   {
+    "w": "Çıktığında",
+    "s": 0,
+    "e": 0.52
+   },
+   {
+    "w": "yine",
+    "s": 0.52,
+    "e": 0.92
+   },
+   {
+    "w": "barman.",
+    "s": 0.92,
+    "e": 1.36
+   }
+  ],
+  "text": "Çıktığında yine barman.",
+  "dur": 1.47
+ },
+ {
+  "id": "L22",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   50.93,
+   52.15
+  ],
+  "words": [
+   {
+    "w": "Yine",
+    "s": 0.01,
+    "e": 0.43
+   },
+   {
+    "w": "gece",
+    "s": 0.43,
+    "e": 0.65
+   },
+   {
+    "w": "yarısı.",
+    "s": 0.65,
+    "e": 1.03
+   }
+  ],
+  "text": "Yine gece yarısı.",
+  "dur": 1.22
+ },
+ {
+  "id": "L23",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   52.38,
+   53.9
+  ],
+  "words": [
+   {
+    "w": "Yine",
+    "s": 0,
+    "e": 0.3
+   },
+   {
+    "w": "bir",
+    "s": 0.3,
+    "e": 0.42
+   },
+   {
+    "w": "ATM'nin",
+    "s": 0.42,
+    "e": 0.86
+   },
+   {
+    "w": "önünde.",
+    "s": 0.86,
+    "e": 1.28
+   }
+  ],
+  "text": "Yine bir ATM'nin önünde.",
+  "dur": 1.52
+ },
+ {
+  "id": "L24",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   54.21,
+   55.45
+  ],
+  "words": [
+   {
+    "w": "Sen",
+    "s": 0,
+    "e": 0.17
+   },
+   {
+    "w": "olsan",
+    "s": 0.17,
+    "e": 0.51
+   },
+   {
+    "w": "ne",
+    "s": 0.51,
+    "e": 0.67
+   },
+   {
+    "w": "yapardın?",
+    "s": 0.67,
+    "e": 1.17
+   }
+  ],
+  "text": "Sen olsan ne yapardın?",
+  "dur": 1.24
+ },
+ {
+  "id": "L25",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   55.45,
+   56.38
+  ],
+  "words": [
+   {
+    "w": "Durur",
+    "s": 0.01,
+    "e": 0.49
+   },
+   {
+    "w": "muydun?",
+    "s": 0.49,
+    "e": 0.93
+   }
+  ],
+  "text": "Durur muydun?",
+  "dur": 0.93
+ },
+ {
+  "id": "L26",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   56.38,
+   57.5
+  ],
+  "words": [
+   {
+    "w": "Devam",
+    "s": 0,
+    "e": 0.48
+   },
+   {
+    "w": "mı",
+    "s": 0.48,
+    "e": 0.56
+   },
+   {
+    "w": "ederdin?",
+    "s": 0.56,
+    "e": 1.04
+   }
+  ],
+  "text": "Devam mı ederdin?",
+  "dur": 1.12
+ },
+ {
+  "id": "L27",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   57.61,
+   58.77
+  ],
+  "words": [
+   {
+    "w": "Yorumlara",
+    "s": 0,
+    "e": 0.41
+   },
+   {
+    "w": "tek",
+    "s": 0.41,
+    "e": 0.57
+   },
+   {
+    "w": "kelime",
+    "s": 0.57,
+    "e": 0.95
+   },
+   {
+    "w": "yaz.",
+    "s": 0.95,
+    "e": 1.15
+   }
+  ],
+  "text": "Yorumlara tek kelime yaz.",
+  "dur": 1.16
+ },
+ {
+  "id": "L28",
+  "kim": "anlatici",
+  "kaynak": "Atm-Anlatici.mp3",
+  "src": [
+   58.77,
+   60.48
+  ],
+  "words": [
+   {
+    "w": "Dur",
+    "s": 0.13,
+    "e": 0.51
+   },
+   {
+    "w": "ya",
+    "s": 0.51,
+    "e": 0.77
+   },
+   {
+    "w": "da",
+    "s": 0.77,
+    "e": 1.15
+   },
+   {
+    "w": "devam.",
+    "s": 1.15,
+    "e": 1.37
+   }
+  ],
+  "text": "Dur ya da devam.",
+  "dur": 1.71
+ },
+ {
+  "id": "L29",
+  "kim": "kahraman",
+  "kaynak": "Atm-Kahraman.mp3",
+  "src": [
+   0.07,
+   1.77
+  ],
+  "words": [
+   {
+    "w": "Bu...",
+    "s": 0,
+    "e": 0.21
+   },
+   {
+    "w": "Bu",
+    "s": 0.21,
+    "e": 0.67
+   },
+   {
+    "w": "nasıl",
+    "s": 0.67,
+    "e": 0.93
+   },
+   {
+    "w": "oldu?",
+    "s": 0.93,
+    "e": 1.31
+   }
+  ],
+  "text": "Bu... Bu nasıl oldu?",
+  "dur": 1.7
+ },
+ {
+  "id": "L30",
+  "kim": "kahraman",
+  "kaynak": "Atm-Kahraman.mp3",
+  "src": [
+   1.86,
+   3.31
+  ],
+  "words": [
+   {
+    "w": "Bitmiyor!",
+    "s": 0.66,
+    "e": 1.3
+   }
+  ],
+  "text": "Bitmiyor!",
+  "dur": 1.45
+ },
+ {
+  "id": "L31",
+  "kim": "kahraman",
+  "kaynak": "Atm-Kahraman.mp3",
+  "src": [
+   3.31,
+   4.96
+  ],
+  "words": [
+   {
+    "w": "Bu",
+    "s": 0.01,
+    "e": 0.37
+   },
+   {
+    "w": "para",
+    "s": 0.37,
+    "e": 0.61
+   },
+   {
+    "w": "hiç",
+    "s": 0.61,
+    "e": 0.89
+   },
+   {
+    "w": "bitmiyor!",
+    "s": 0.89,
+    "e": 1.43
+   }
+  ],
+  "text": "Bu para hiç bitmiyor!",
+  "dur": 1.65
+ },
+ {
+  "id": "L32",
+  "kim": "kahraman",
+  "kaynak": "Atm-Kahraman.mp3",
+  "src": [
+   4.96,
+   7.44
+  ],
+  "words": [
+   {
+    "w": "Ben...",
+    "s": 0.02,
+    "e": 0.54
+   },
+   {
+    "w": "teslim",
+    "s": 0.54,
+    "e": 1.46
+   },
+   {
+    "w": "olmaya",
+    "s": 1.46,
+    "e": 1.78
+   },
+   {
+    "w": "geldim.",
+    "s": 1.78,
+    "e": 2.2
+   }
+  ],
+  "text": "Ben... teslim olmaya geldim.",
+  "dur": 2.48
+ }
+]

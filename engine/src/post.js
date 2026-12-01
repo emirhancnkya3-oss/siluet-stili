@@ -92,7 +92,7 @@ void main(){
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, sat);
   c = (c - 0.5) * contrast + 0.5;
-  vec2 q = vUv - 0.5; q.x *= res.x / res.y;
+  vec2 q = (vUv - 0.5) * res / min(res.x, res.y);   // short side = 1 (works for 16:9 and 9:16)
   c *= 1.0 - vignette * smoothstep(vigSize * 0.35, vigSize * 1.05, length(q) * 1.15);
   c = lift + c * (gain - lift);                    // after the vignette: the corners stay dark but never black
   // tight bars: while the letterbox is closed the reference grades the picture cold. A matrix + offset on the finished
@@ -138,7 +138,7 @@ export class Post {
   //         flash, grain, fade, bg (clear colour),
   //         tight (0..1: the bars close and the grade turns cold, see bars.js), tightGrade (the grade alone, default = tight) }
   render(scene, cam, look = {}, t = 0) {
-    const r = this.r, sy = this.H / 1080;
+    const r = this.r, sy = Math.min(this.W, this.H) / 1080;   // blur sizes are given at 1080 px on the short side
     // 1. colour
     r.setClearColor(new THREE.Color(look.bg ?? '#000000'), 1);
     r.setRenderTarget(this.rtCol); r.clear(); r.render(scene, cam);
